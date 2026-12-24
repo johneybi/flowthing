@@ -8,21 +8,12 @@
 }
 
 .valueWrapper {
-  position: relative;
-  display: inline-flex;
-  justify-content: center;
   font-family: 'Urbanist', sans-serif;
   font-size: var(--comp-readout-value-size, 42px);
   font-weight: 300; 
   color: var(--sys-color-text-primary);
   line-height: 1.2;
   margin: 0;
-}
-
-.unit {
-  position: absolute;
-  left: 100%;
-  top: 0;
 }
 
 .label {

@@ -16,7 +16,7 @@ const Readout = ({
     <div className={styles.display}>
       <span className={styles.valueWrapper}>
         {value}
-        <span className={styles.unit}>{unit}</span>
+        {unit}
       </span>
       {label && <span className={styles.label}>{label}</span>}
     </div>
