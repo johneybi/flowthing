@@ -1,10 +1,28 @@
 # Flowthing
 
-기기의 기능 명세를 검증하고, 등록된 UI 토큰과 컴포넌트로 제어 화면을 조립하는 React 디자인 시스템입니다. Assembly Lab에서 명세와 조립 결과를 함께 편집하고, 가상 기기 데모에서 명령 접수와 실제 관측값의 차이를 체험할 수 있습니다.
+**Device specifications to interactive interfaces**
+
+조명, 커튼, 냉난방처럼 서로 다른 기기의 기능을 정의하면 Flowthing의 디자인 토큰과 제어 컴포넌트로 일관된 화면을 조립할 수 있습니다. 명세의 범위와 권한을 검증하는 React 디자인 시스템이며, 웹에서 조립 규칙과 가상 기기 제어를 직접 체험할 수 있습니다.
 
 [홈페이지](https://johneybi.github.io/flowthing/) · [System](https://johneybi.github.io/flowthing/?page=system) · [Story](https://johneybi.github.io/flowthing/?page=story) · [Assembly Lab](https://johneybi.github.io/flowthing/?page=lab) · [가상 기기 체험](https://johneybi.github.io/flowthing/?app=demo)
 
-![Flowthing 홈페이지에서 실제 컴포넌트와 조립 체험으로 이동하는 화면](docs/images/home.png)
+![Flowthing 홈페이지. 실제 조명 슬라이더와 원형 온도 제어 컴포넌트를 사용한 Floating 화면](docs/images/home.png)
+
+*공개 홈페이지 — 제품 컴포넌트의 시각 언어와 조립 경험으로 연결되는 시작 화면.*
+
+**제 역할** — 팀 프로젝트의 디자인을 코드와 재사용 가능한 컴포넌트로 구현하고, 후속 작업에서 포트폴리오 사이트·조립 계약·명령 런타임을 통합했습니다. [초기 팀 프로젝트 이력](https://github.com/johneybi/IotDesignsystem)
+
+## 설계 규칙이 실제 UI가 되는 순간
+
+![Assembly Lab. 왼쪽 JSON 명세의 step 0.5를 오른쪽 온도 제어에 적용하고 22.5도에서 23도로 변경한 화면](docs/images/assembly-lab.png)
+
+*공개 Assembly Lab 검수 — 온도 명세의 0.5°C 간격을 키보드 조작까지 유지하고, 등록된 컴포넌트와 허용된 조립 계약을 검증합니다.*
+
+- **Design language** — 공통 기반 토큰, 조작 패턴과 모바일 기기 화면을 하나의 시스템으로 구성합니다.
+- **Component contracts** — 입력 명세의 범위·권한·표현 의도를 분류해 UI Blueprint를 생성하고 검증합니다.
+- **State and commands** — 명령 접수와 관측값 갱신을 구분하고, 읽기 전용 센서와 오프라인 상태를 처리합니다.
+
+[조립 규칙 코드](src/product/assembly/validateBlueprint.js) · [명령 런타임](src/product/assembly/commandRuntime.js) · [관측 상태 런타임](src/product/runtime/liveRuntime.js)
 
 ## 체험하기
 
@@ -78,8 +96,8 @@ GitHub Actions는 이 검사들을 통과한 `main`의 `dist`를 GitHub Pages에
 
 실제 HA 서버·물리 기기, LLM 호출과 사용자 성과 검증은 향후 과제입니다. 현재 공개 데모와 연결 검증에는 합성 데이터와 모의 클라이언트를 사용했습니다. 기존 CircularBrightnessControl의 Hook 경고와 Zod 주석·큰 청크 빌드 경고가 남아 있습니다.
 
-## 이전 계보와 기여
+## 제작 범위와 협업 계보
 
 Flowthing은 팀 작업으로 시작한 IotDesignsystem의 제품 UI, 디자인 토큰과 컴포넌트를 기반으로 발전했습니다. 기존 코드·팀 디자인 기여와 원래 개발 이력은 이전 저장소에서 확인할 수 있습니다. [IotDesignsystem 원본 저장소](https://github.com/johneybi/IotDesignsystem)
 
-이 저장소는 그 기반 위에 포트폴리오 홈페이지·System·Story·Assembly Lab과 조립 검증·명령·HA 연결 런타임을 통합한 후속 작업본입니다. 통합과 회귀 검증에는 AI 코딩 도구를 활용했습니다. 세부 개인 기여율과 검증되지 않은 사용자 연구·성과 수치는 기재하지 않았습니다.
+후속 작업에서 포트폴리오 홈페이지·System·Story·Assembly Lab을 구성하고 조립 검증·명령·HA 연결 런타임을 통합하여 공개했습니다. 통합과 회귀 검증에는 AI 코딩 도구를 활용했습니다. 세부 개인 기여율과 검증되지 않은 사용자 연구·성과 수치는 기재하지 않았습니다.
