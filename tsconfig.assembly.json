@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
+    "jsx": "react-jsx", "strict": true, "allowJs": true, "checkJs": false,
+    "noEmit": true, "skipLibCheck": true, "allowArbitraryExtensions": true
+  },
+  "include": ["src/product/assembly/schemas.js", "src/product/assembly/types.ts", "src/product/assembly/componentAdapters.jsx", "src/product/assembly/styles.d.ts", "src/product/runtime/contracts.ts", "tests/types/*.ts"]
+}

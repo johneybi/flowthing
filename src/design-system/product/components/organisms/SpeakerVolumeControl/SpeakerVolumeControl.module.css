@@ -1,0 +1,74 @@
+.container {
+  width: 100%;
+  /* Removed card styling (bg, radius, shadow, padding) */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header removed */
+
+/* Slider Area */
+.sliderWrapper {
+  position: relative;
+  height: 300px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  user-select: none;
+  touch-action: none;
+}
+
+.sliderContainer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 80px;
+  background-color: transparent;
+  border-radius: 40px;
+  cursor: grab;
+  overflow: hidden;
+}
+
+.sliderContainer:active {
+  cursor: grabbing;
+}
+
+.frameTop {
+  width: 100%;
+  background-color: var(--comp-slider-track-bg);
+  transition: height 0.1s linear;
+}
+
+.frameBottom {
+  width: 100%;
+  background: var(--comp-slider-track-bg-silver);
+  transition: height 0.1s linear;
+}
+
+/* Icons */
+.icon {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: opacity 0.2s ease, color 0.2s ease;
+  pointer-events: none;
+  z-index: 2;
+  display: flex;
+  justify-content: center; 
+  align-items: center; 
+  width: 40px; 
+  height: 40px;
+}
+
+/* Handle */
+.handleContainer {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 4px; /* Split line height */
+  pointer-events: none;
+  z-index: 3;
+  display: flex;
+  justify-content: center; /* Center horizontally */
+  align-items: center;     /* Align to the 'top' line effectively */
+}

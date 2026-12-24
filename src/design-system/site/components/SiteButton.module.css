@@ -1,0 +1,19 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: var(--site-space-action-y) var(--site-space-action-x);
+  border: 0;
+  border-radius: var(--site-radius-action);
+  background: var(--site-color-action);
+  color: var(--site-color-on-action);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform var(--site-motion-duration-fast) var(--site-motion-easing-standard);
+}
+.root:active:not(:disabled) { transform: translateY(1px); }
+.root:disabled { opacity: .55; cursor: not-allowed; }
+.root:focus-visible { outline: 3px solid var(--site-color-accent); outline-offset: 4px; }

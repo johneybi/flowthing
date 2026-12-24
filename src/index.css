@@ -1,0 +1,5 @@
+/* Shared document reset only; visuals belong to a design-system scope. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, textarea, select { font: inherit; }
+#root { min-height: 100vh; }

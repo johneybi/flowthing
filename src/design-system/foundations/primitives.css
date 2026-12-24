@@ -1,0 +1,52 @@
+/* Shared visual vocabulary. No product or site semantics here. */
+:root {
+
+  /* ========================================= */
+  /* Tier 1: Reference Tokens (Primitives)     */
+  /* ========================================= */
+  
+  /* Palette: Neutral Scale (Pure Grayscale) */
+  --ref-palette-neutral-0: #ffffff;
+  --ref-palette-neutral-10: #f8f8f8;
+  --ref-palette-neutral-50: #f0f0f0;
+  --ref-palette-neutral-100: #e8e8e8;
+  --ref-palette-neutral-200: #c7c7c7; /* Was 300 */
+  --ref-palette-neutral-300: #b7b7b7; /* Was 400 */
+  --ref-palette-neutral-400: #a3a3a3; /* Was 500 */
+  --ref-palette-neutral-500: #9f9f9f; /* Was 600 */
+  --ref-palette-neutral-700: #555555; /* Was Pure 700 */
+  --ref-palette-neutral-1000: #000000;
+  
+  /* Palette: Neutral Variant (Cool/Slate) */
+  --ref-palette-neutral-variant-10: #f7f8fa; /* Was 20 */
+  --ref-palette-neutral-variant-20: #f4f6f8; /* Was 30 */
+  --ref-palette-neutral-variant-30: #f2f3f5; /* Was 40 */
+  --ref-palette-neutral-variant-100: #e5e6eb; /* Was 200 */
+  --ref-palette-neutral-variant-600: #86909c; /* Was 700 */
+  --ref-palette-neutral-variant-700: #4e5969; /* Was 800 */
+  --ref-palette-neutral-variant-900: #1d2129; /* Was 900 */
+  
+  /* Palette: Brand / Status */
+  --ref-palette-orange-400: #fb8c6f;
+  --ref-palette-orange-500: #ff9f0a;
+  --ref-palette-orange-600: #ff7043;
+  --ref-palette-yellow-400: #e6d378;
+  --ref-palette-yellow-500: #ffc107;
+  --ref-palette-green-400: #6ee7b7;
+  --ref-palette-blue-50: #e3f2fd;
+  --ref-palette-blue-100: #bbdefb;
+  --ref-palette-blue-200: #90caf9;
+  --ref-palette-blue-300: #64b5f6;
+  --ref-palette-blue-500: #2196f3;
+  --ref-palette-blue-600: #1e88e5;
+  --ref-palette-blue-700: #1976d2;
+  --ref-palette-blue-800: #1565c0;
+  --ref-palette-blue-900: #0d47a1;
+
+  /* Fonts */
+  --ref-font-family-base: 'Urbanist', 'SUIT Variable', sans-serif;
+
+  /* Sizes */
+  --ref-size-base: 16px;
+
+}

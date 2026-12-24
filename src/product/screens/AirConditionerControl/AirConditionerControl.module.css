@@ -1,0 +1,259 @@
+.page {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    height: 1040px; /* Internal Frame Height */
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden; /* Fix frame, scroll internal */
+    background-color: var(--color-bg-app);
+}
+
+.backgroundLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.backgroundImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.colorOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Restored Neutral Background via Tokens */
+    background: linear-gradient(180deg, var(--sys-color-page-bg-start) 0%, var(--sys-color-page-bg-end) 100%);
+    mix-blend-mode: screen;
+}
+
+.content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    padding: calc(24px + var(--product-safe-top, 0px)) 24px 24px;
+    height: 100%;
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none; /* Hide scrollbar Firefox */
+    -ms-overflow-style: none; /* Hide scrollbar IE/Edge */
+}
+
+.content::-webkit-scrollbar {
+    display: none; /* Hide scrollbar Chrome/Safari */
+}
+
+/* Header Styles */
+/* Header Styles */
+.header {
+    position: relative;
+    width: 100%;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.backButton {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    width: 44px;
+    height: 44px;
+    margin-left: -10px; /* Align icon optically with content edge */
+    cursor: pointer;
+    color: var(--sys-color-text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.backButton:active {
+    background: rgba(0,0,0,0.05);
+}
+
+.headerTitle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.headerSubtitle {
+    font-family: var(--ref-font-family-base, sans-serif);
+    font-size: 14px;
+    color: var(--sys-color-text-secondary);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.headerMainTitle {
+    font-family: var(--ref-font-family-base, sans-serif);
+    font-size: 20px;
+    color: var(--sys-color-text-primary);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+/* Row & Card Styles */
+.cardRow {
+    margin-bottom: 24px;
+}
+
+.currentModeDisplay {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    font-family: var(--ref-font-family-base, sans-serif);
+    font-size: 13px;
+    color: var(--sys-color-text-primary); /* Darker text for contrast */
+    font-weight: 600;
+    z-index: 10;
+    
+    /* Badge Styling */
+    background-color: var(--comp-card-bg-translucent);
+    padding: 6px 12px;
+    border-radius: 100px; /* Pill shape */
+    backdrop-filter: blur(4px);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.mainControlCard {
+    position: relative;
+    width: 100%;
+    border-radius: 24px;
+    background-color: var(--comp-card-bg-translucent);
+    padding: 112px 24px 8px 24px; /* Adjusted: Top -32px, Bottom -32px */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 32px;
+    box-sizing: border-box;
+}
+
+.readoutContainer {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.readoutValue {
+    font-family: var(--ref-font-family-base, sans-serif);
+    font-size: 32px;
+    font-weight: 400; /* Regular */
+    color: var(--sys-color-text-primary);
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.readoutLabel {
+    font-family: var(--ref-font-family-base, sans-serif);
+    font-size: 16px;
+    color: var(--sys-color-text-tertiary);
+    font-weight: 400;
+}
+
+/* Disabled State Visuals */
+.controlsDisabled {
+    opacity: 0.4;
+    pointer-events: none;
+    filter: grayscale(100%);
+}
+
+/* Mode & Automation Rows */
+.sectionRow {
+    width: 100%;
+    padding: 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.sectionTitle {
+    font-family: var(--ref-font-family-base, sans-serif);
+    font-size: 18px;
+    color: var(--sys-color-text-primary);
+    font-weight: 600;
+}
+
+.chipGroup {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Automation / Smart Schedule Styles */
+.capabilityCard {
+    background-color: var(--comp-card-bg-translucent);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: opacity 0.3s ease;
+}
+
+.capabilityCard.disabled {
+    opacity: 0.6;
+}
+
+.cardHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.cardTitleBlock {
+    display: flex;
+    flex-direction: column;
+}
+
+.cardTitle {
+    font-family: var(--ref-font-family-base, sans-serif);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--sys-color-text-primary);
+    margin-bottom: 4px;
+}
+
+.cardStatus {
+    font-size: 14px;
+    color: var(--sys-color-status-active); /* Orange for active time */
+    font-weight: 500;
+}
+
+.cardStatus.inactive {
+    color: var(--sys-color-text-tertiary);
+}
+
+.controlsArea {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-top: 1px solid rgba(0,0,0,0.04);
+}
+
+/* Specific spacing for slider in card */
+/* Specific spacing for slider in card */
+.controlsArea :global(.slider-root) { 
+    margin-bottom: 0;
+}

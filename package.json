@@ -1,0 +1,41 @@
+{
+  "name": "flowthing",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js",
+    "typecheck": "tsc -p tsconfig.assembly.json",
+    "test:browser": "playwright test",
+    "catalog:export": "node scripts/export-catalog.js",
+    "render:spec": "node scripts/render-device-spec.js",
+    "test:static": "playwright test --config playwright.static.config.js"
+  },
+  "dependencies": {
+    "framer-motion": "^12.31.0",
+    "home-assistant-js-websocket": "9.8.1",
+    "iconoir-react": "^7.11.0",
+    "lucide-react": "^0.563.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.6.2",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "typescript": "^7.0.2",
+    "vite": "^7.2.4"
+  }
+}

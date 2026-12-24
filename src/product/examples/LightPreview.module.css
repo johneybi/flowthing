@@ -1,0 +1,8 @@
+.card {
+  background: var(--comp-card-bg);
+  border-radius: var(--comp-card-radius);
+  padding: var(--comp-card-padding);
+  color: var(--sys-color-text-primary);
+}
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--sys-typescale-body-medium); }
+.status { display: flex; justify-content: space-between; margin: 20px 0 14px; font-size: var(--comp-device-status-size); color: var(--sys-color-text-secondary); }

@@ -1,0 +1,33 @@
+/* Website extension of the shared palette. Never alias product --sys/--comp tokens. */
+.site-system {
+  --site-font-family-main: var(--ref-font-family-base);
+  --site-color-bg-primary: var(--ref-palette-neutral-0);
+  --site-color-bg-secondary: var(--ref-palette-neutral-variant-10);
+  --site-color-bg-tertiary: var(--ref-palette-neutral-variant-30);
+  --site-color-text-primary: var(--ref-palette-neutral-variant-900);
+  --site-color-text-secondary: var(--ref-palette-neutral-variant-700);
+  --site-color-text-tertiary: var(--ref-palette-neutral-variant-700);
+  --site-color-border-primary: var(--ref-palette-neutral-variant-100);
+  --site-color-accent: var(--ref-palette-blue-700);
+  --site-color-accent-soft: var(--ref-palette-blue-50);
+  --site-color-action: #b94308;
+  --site-color-on-action: var(--ref-palette-neutral-0);
+  --site-color-link: var(--ref-palette-blue-800);
+  --site-color-success: #286344;
+  --site-color-danger: #b42324;
+  --site-surface-story: linear-gradient(140deg, var(--ref-palette-neutral-variant-10), #faf3e8);
+  --site-surface-inset: #ffffffb0;
+  --site-shadow-md: 0 4px 6px -1px #0000000d, 0 2px 4px -1px #00000008;
+  --site-radius-action: 12px;
+  --site-space-action-x: 20px;
+  --site-space-action-y: 16px;
+  --site-motion-duration-fast: 150ms;
+  --site-motion-duration-enter: 260ms;
+  --site-motion-easing-standard: cubic-bezier(.2, 0, 0, 1);
+  font-family: var(--site-font-family-main);
+  color: var(--site-color-text-primary);
+  background: var(--site-color-bg-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-system { --site-motion-duration-fast: 0ms; --site-motion-duration-enter: 0ms; }
+}
