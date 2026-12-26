@@ -1,8 +1,7 @@
 import { useId, useRef } from 'react';
 import {
-  AlertTriangle, Bell, ChevronDown, DoorClosed, Droplet, Gauge, Minus, Pause, Play,
-  Plus, RotateCcw, SkipBack, SkipForward, Square, Sun, Wind, PersonStanding, Waves,
-  Pencil, Thermometer, ArrowLeftRight, ArrowUpDown, WifiOff, ChevronsLeftRight, ChevronsRightLeft, Zap,
+  AlertTriangle, Bell, ChevronDown, Minus, Pause, Play, Plus, SkipBack, SkipForward, Square,
+  Pencil, WifiOff,
 } from 'lucide-react';
 import { SystemShut } from 'iconoir-react';
 import Button from '../../design-system/product/components/atoms/Button/Button.jsx';
@@ -24,10 +23,11 @@ import { usePanelPlan } from './usePanelPlan.js';
 import { clampValue, keyboardValue } from '../../design-system/product/utils/range.js';
 import styles from './DevicePanel.module.css';
 
-const actionIcons = new Map([
+// Transport symbols are unambiguous within a player. Appliance actions
+// retain their full labels, even when they share the same command names.
+const transportIcons = new Map([
   ['play', Play], ['pause', Pause], ['stop', Square], ['next', SkipForward],
-  ['previous', SkipBack], ['open', ChevronsLeftRight], ['close', ChevronsRightLeft],
-  ['start', Play], ['resume', Play], ['reset', RotateCcw],
+  ['previous', SkipBack],
 ]);
 const number = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 10 });
 
@@ -110,7 +110,7 @@ function EditableValue({ cap, children }) {
   return <>
     <button type="button" className={styles.exact} aria-haspopup="dialog" disabled={!!cap.reason}
       aria-label={cap.accessibleName+' 직접 입력'} aria-description={display(cap)} onClick={open}>
-      {children}<Pencil size={15} aria-hidden="true"/>
+      {children}{!cap.reason && <Pencil size={15} aria-hidden="true"/>}
     </button>
     {!cap.reason && <dialog className={styles.editor} ref={dialog} aria-labelledby={title}>
       <form onSubmit={apply}>
@@ -160,16 +160,10 @@ function Readout({ cap }) {
   );
 }
 
-const metricIcons = {
-  humidity: Droplet, temperature: Thermometer, door: DoorClosed, alarm: Bell,
-  illuminance: Sun, pressure: Gauge, airQuality: Wind, occupancy: PersonStanding, flow: Waves,
-};
-
-function Metric({ cap, showIcon = true }) {
-  const Icon = showIcon && (metricIcons[cap.role] ?? (cap.unit === 'W' ? Zap : null));
+function Metric({ cap }) {
   return (
-    <div className={styles.metric} data-stale={cap.stale} data-alert={cap.role === 'alarm' && cap.value === true}>
-      {Icon && <Icon size={24} aria-hidden="true" />}
+    <div className={styles.metric} data-stale={cap.stale} data-alert={cap.role === 'alarm' && cap.value === true}
+      data-neutral={cap.role === 'other' && !cap.unit && !cap.quantity && typeof cap.value === 'number'}>
       <span>{cap.label}</span>
       <Measurement cap={cap} />
       <Notice cap={cap} />
@@ -193,10 +187,8 @@ function Toggle({ cap, local = false, direction }) {
   const switchProps = { role: 'switch', 'aria-label': cap.accessibleName, 'aria-checked': cap.value,
     disabled: !!cap.reason, onClick: change, type: 'button' };
   if (direction) {
-    const Icon = direction === 'horizontal' ? ArrowLeftRight : ArrowUpDown;
     return <div>
       <button className={styles.axis} {...switchProps}>
-        <Icon size={19} aria-hidden="true" />
         <span>{cap.label}</span>
         <ToggleBtn isOn={cap.value} size="small" />
       </button>
@@ -212,12 +204,11 @@ function Toggle({ cap, local = false, direction }) {
           <span>{status}</span>
           <Button {...switchProps} active={cap.value} aria-pressed={undefined} icon={<SystemShut aria-hidden="true"/>} />
         </div> :
-        <div className={styles.row}>
+        <button className={styles.toggle} {...switchProps}>
           <span>{cap.label}</span>
-          <button className={styles.toggle} {...switchProps}>
-            {display(cap)}<ToggleBtn isOn={cap.value} size="small" />
-          </button>
-        </div>}
+          {cap.choices.length > 0 && <small>{display(cap)}</small>}
+          <ToggleBtn isOn={cap.value} size="small" />
+        </button>}
       <Notice cap={cap} />
     </div>
   );
@@ -594,10 +585,12 @@ function Commands({ actions, media, playback, state, alarmActive, correcting, st
   const rank = cap => order.includes(cap.action) ? order.indexOf(cap.action) : order.length;
   if (media || cover || state) visible.sort((a, b) => rank(a) - rank(b));
   const lead = visible.filter(cap => ['start', 'pause', 'resume'].includes(cap.action));
+  const transport = media && visible.every(cap => transportIcons.has(cap.action)) &&
+    new Set(visible.map(cap => cap.action)).size === visible.length;
   return (
     <div className={styles.commands} data-media={media} data-process={!!state} data-count={visible.length}>
       {visible.map(cap => {
-        const Icon = actionIcons.get(cap.action);
+        const Icon = transport && transportIcons.get(cap.action);
         const primary = media && ['play', 'pause'].includes(cap.action);
         return (
           <button type="button" key={swap && primary ? 'transport'
@@ -605,8 +598,7 @@ function Commands({ actions, media, playback, state, alarmActive, correcting, st
             className={styles.command} data-action={cap.action} disabled={!!cap.reason}
             aria-label={cap.accessibleName} aria-description={cap.reason || undefined}
             title={cap.reason || cap.label} onClick={cap.run}>
-            {Icon && <span><Icon aria-hidden="true" size={21} /></span>}
-            {cap.label}
+            {Icon ? <span><Icon aria-hidden="true" size={21} /></span> : cap.label}
           </button>
         );
       })}
@@ -619,7 +611,6 @@ function Commands({ actions, media, playback, state, alarmActive, correcting, st
 }
 
 function Headline({ cap, context }) {
-  const Icon = metricIcons[cap.role] ?? (cap.unit === 'W' ? Zap : null);
   const alarm = cap.role === 'alarm' && cap.value === true && !cap.stale;
   const boolean = typeof cap.value === 'boolean';
   const text = display(cap);
@@ -627,8 +618,9 @@ function Headline({ cap, context }) {
     cap.role === 'occupancy' && /^(재실|재실 감지)$/.test(cap.label) ||
     cap.role === 'door' && /^(문 열림|문 상태|개폐 상태)$/.test(cap.label));
   return <div className={styles.headline} data-alert={alarm} data-stale={cap.stale}>
-    {Icon && <Icon size={38} strokeWidth={1.5} aria-hidden="true" />}
-    {!redundant && <span>{cap.label}</span>}
+    {!redundant && <span className={styles.headlineLabel}>
+      {alarm && <Bell size={18} aria-hidden="true" />}{cap.label}
+    </span>}
     <ProductReadout className={styles.result} valueAs="strong" value={text} unit="" />
     <Notice cap={cap} />
     {context.length > 0 && <div className={styles.evidence}>
@@ -660,12 +652,11 @@ function Metrics({ readings, passive, main, task }) {
   const status = readings.length >= 3 && statuses.length === 1 && !multiple ? statuses[0] : null;
   const visible = readings.filter(c => c !== status && !separate.includes(c));
   const prose = visible.some(c => typeof c.value === 'string' && display(c).length > 5);
-  const showIcon = main && !prose;
   return (
     <>
       {status && <div className={styles.statusLine}><Readout cap={status} /></div>}
       <div className={styles.metrics} data-has-status={!!status} data-prose={prose}>
-        {visible.map(cap => <Metric key={cap.id} cap={cap} showIcon={showIcon} />)}
+        {visible.map(cap => <Metric key={cap.id} cap={cap} />)}
       </div>
       {separate.map(c => <div key={c.id} className={styles.unassigned}>
         <Readout cap={c} />

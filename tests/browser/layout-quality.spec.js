@@ -33,6 +33,36 @@ test('fractional setpoints retain emphasis and stable button positions across wi
   }
 });
 
+test('the card, unboxed options and switch track share the screen edges',async({page})=>{
+  const panel = await render(page,[
+    {id:'light',type:'range',role:'brightness',label:'출력',value:35,min:0,max:100,step:1,unit:'%'},
+    {id:'mode',type:'enum',label:'분위기',value:'차분함',options:['차분함','활기참']},
+    {id:'sound',type:'switch',role:'auxiliary',label:'알림음',value:false},
+  ]);
+  const card = panel.getByRole('group',{name:'출력',exact:true});
+  const option = panel.getByRole('button',{name:'차분함'});
+  const toggle = panel.getByRole('switch',{name:'알림음'});
+  for(const width of [390,360,320]) {
+    await page.setViewportSize({width,height:760});
+    const host = await panel.boundingBox();
+    const inset = host.width>=375 ? 24 : host.width>=344 ? 20 : 16;
+    const left = host.x + inset;
+    const right = host.x + host.width - inset;
+    const edge = await card.boundingBox();
+    expect(Math.abs(edge.x-left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(edge.x+edge.width-right)).toBeLessThanOrEqual(1);
+    for(const target of [option,toggle]) {
+      expect(Math.abs((await target.boundingBox()).x-left)).toBeLessThanOrEqual(1);
+    }
+    const track = await toggle.locator(':scope > :last-child').boundingBox();
+    expect(Math.abs(track.x+track.width-right)).toBeLessThanOrEqual(1);
+  }
+  await expect(toggle).toHaveText('알림음');
+  await toggle.press('Space');
+  await expect(toggle).toBeChecked();
+  await expect(toggle).toBeFocused();
+});
+
 test('a circuit retains its editor and power target when other zones are present',async({page})=>{
   const caps = ['a','b','c'].flatMap((groupId,i)=>[
     {type:'switch',id:'p'+i,role:'power',label:'전원',value:i!==0},
