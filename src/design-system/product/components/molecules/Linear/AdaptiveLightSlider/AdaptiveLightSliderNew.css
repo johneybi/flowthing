@@ -1,114 +1,116 @@
 .adaptive-slider-container {
-    width: 100%; /* Responsive width */
-    max-width: 116px; /* Original width as max */
+    position: relative;
+    width: 100%;
+    min-width: 44px;
+    max-width: 116px;
     height: 272px;
+    min-height: 132px;
     border-radius: 67px;
     overflow: hidden;
-    position: relative;
-    /* Background color is handled by Framer Motion inline style */
+    background: color-mix(in srgb, var(--light-active) var(--light-level), var(--light-inactive));
+}
+
+.adaptive-slider-container > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    z-index: 30;
+    touch-action: none;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    cursor: grab;
+}
+
+.adaptive-slider-container > input:active {
+    cursor: grabbing;
+}
+
+.adaptive-slider-container:has(> input:focus-visible) {
+    outline: 3px solid var(--ref-palette-blue-700, Highlight);
+    outline-offset: 3px;
+}
+
+.adaptive-slider-container:has(> input:disabled) {
+    opacity: var(--sys-opacity-disabled, 0.5);
+}
+
+.adaptive-slider-container > input:disabled {
+    cursor: not-allowed;
+}
+
+.adaptive-slider-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--slider-gradient-silver-vertical);
+}
+
+.adaptive-slider-glow {
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140%;
+    height: 60%;
+    filter: blur(24px);
+    border-radius: 50%;
+    background: radial-gradient(circle at center bottom, white 10%, var(--light-active) 50%, transparent 70%);
+    z-index: 5;
 }
 
 .adaptive-slider-constraints {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 10; /* Ensure constraints are above background but below knob */
-}
-
-/* New Glow Effect Layer */
-.adaptive-slider-glow {
-    position: absolute;
-    bottom: -20px; /* Slight offset to make it look like it's coming from bottom */
-    left: 50%;
-    transform: translateX(-50%);
-    width: 140%; /* Wider than container for diffusion */
-    height: 60%; /* Cover lower part */
-    /* background handled inline dynamically */
-    filter: blur(24px);
-    border-radius: 50%; /* Oval shape */
+    /* Original 23px and 18px end clearances on the 272px rail. */
+    inset: 8.456% 0 6.618%;
+    z-index: 20;
     pointer-events: none;
-    z-index: 5; /* Above background, below knob */
 }
 
 .adaptive-slider-knob-wrapper-v2 {
     position: absolute;
     left: 50%;
-    top: 0;
-    width: 81px;
-    height: 81px;
+    top: var(--light-position);
+    transform: translate(-50%, calc(-1 * var(--light-position)));
+    width: clamp(44px, 70%, 81px);
+    aspect-ratio: 1;
     border-radius: 50%;
-    /* Center transform handled in JS x: '-50%' */
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: grab;
+    display: grid;
+    place-items: center;
 }
 
-.adaptive-slider-knob-wrapper-v2:active {
-    cursor: grabbing;
-}
-
-
-
-/* 
-   Override SliderThumb Atom styles.
-   The Atom sets width/height variables or defaults. We explicitly size it here.
-   It also has absolute positioning; we want it to fill the wrapper or be the wrapper's content.
-*/
-.adaptive-slider-thumb-v2 {
-    width: 100% !important;
-    height: 100% !important;
-    /* Override specific background from atom if needed, 
-       but we want to use the tokenized 'matte' look we just added. 
-       If SliderThumb uses var(--comp-slider-thumb-bg), ensure we set it or override property.
-    */
-    background: var(--slider-thumb-gradient-matte) !important;
-    border: 4px solid var(--slider-thumb-border-color) !important;
-    box-shadow: none !important;
-    
-    /* Reset transform if atom has centering transform we handled in wrapper */
-    transform: none !important; 
-    
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    pointer-events: none; /* Prevent internal handling, let wrapper handle drag */
+.adaptive-slider-knob-wrapper-v2 .adaptive-slider-thumb-v2 {
     position: relative;
-    z-index: 2;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    background: var(--slider-thumb-gradient-matte);
+    border: 4px solid var(--slider-thumb-border-color);
+    box-shadow: none;
+    transform: none;
+    display: grid;
+    place-items: center;
 }
 
 .adaptive-slider-knob-shadow {
+    --lit-shadow: color-mix(in srgb, var(--light-active) 65%, black);
+    --lit-alpha: color-mix(in srgb, var(--lit-shadow) 50%, transparent);
     position: absolute;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     border-radius: 50%;
-    box-shadow: var(--slider-knob-shadow-large);
+    box-shadow: 0 12px 24px color-mix(in srgb, var(--lit-alpha) var(--light-level), rgb(0 0 0 / 25%));
     mix-blend-mode: multiply;
-    pointer-events: none;
-    z-index: 1;
-    background: transparent;
 }
-
-
 
 .adaptive-slider-icon-wrapper {
     position: relative;
     width: 24px;
     height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none; /* Ensure clicks fall through */
 }
 
-.adaptive-slider-icon {
+.adaptive-slider-icon-wrapper > svg {
     position: absolute;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    pointer-events: none; /* Prevent browser image drag behavior */
-    user-select: none;
+    inset: 0;
 }

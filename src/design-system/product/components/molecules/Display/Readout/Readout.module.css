@@ -8,7 +8,7 @@
 }
 
 .valueWrapper {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--ref-font-family-base, 'Urbanist', sans-serif);
   font-size: var(--comp-readout-value-size, 42px);
   font-weight: 300; 
   color: var(--sys-color-text-primary);

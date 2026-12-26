@@ -1,81 +1,24 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { motion, useMotionValue } from 'framer-motion';
+import SliderThumb from '../../../atoms/SliderThumb/SliderThumb.jsx';
+import useSlider from '../AdaptiveLightSlider/useSlider.js';
 import styles from './ColorTemperatureSlider.module.css';
 
-import SliderThumb from '../../../atoms/SliderThumb/SliderThumb.jsx';
+// values, when provided, are ascending display values derived from the device's
+// native steps. Keep the input in display units even when the steps are uneven.
+export default function ColorTemperatureSlider({
+  values, min = values?.[0] ?? 2700, max = values?.at(-1) ?? 6500, step = 1,
+  'aria-label': label = 'Color temperature',
+  ...props
+}) {
+  const { fraction, thumb, inputProps } = useSlider({
+    ...props, values, min, max, step, defaultValue: 4000, 'aria-label': label,
+  });
 
-const MotionDiv = motion.div;
-
-const ColorTemperatureSlider = ({ value = 4000, min = 2700, max = 6500, onChange }) => {
-    const containerRef = useRef(null);
-    const [width, setWidth] = useState(0);
-    const knobWidth = 40;
-    const padding = 0;
-
-    const x = useMotionValue(0);
-
-    // Initialize position based on value
-    useEffect(() => {
-        if (width > 0) {
-            const range = max - min;
-            const percentage = (value - min) / range;
-            const maxPos = width - knobWidth - (padding * 2);
-            x.set(percentage * maxPos + padding);
-        }
-    }, [width, value, min, max, x]);
-
-    useEffect(() => {
-        if (containerRef.current) {
-            setWidth(containerRef.current.offsetWidth);
-        }
-        
-        const handleResize = () => {
-             if (containerRef.current) {
-                setWidth(containerRef.current.offsetWidth);
-            }
-        };
-
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
-
-
-    const handlePointerDown = (e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-    };
-
-    const handleDrag = () => {
-        const currentX = x.get();
-        const maxPos = width - knobWidth - (padding * 2);
-        
-        // Normalize x from padding to maxPos+padding
-        const effectiveX = Math.max(0, currentX - padding);
-        const percentage = effectiveX / maxPos;
-        
-        const newValue = Math.round(percentage * (max - min) + min);
-        const clampedValue = Math.min(Math.max(newValue, min), max);
-        
-        if (onChange) {
-            onChange(clampedValue);
-        }
-    };
-
-    return (
-        <div ref={containerRef} className={styles.container}>
-             <MotionDiv
-                className={styles.knobWrapper}
-                style={{ x, y: "-50%" }}
-                drag="x"
-                dragConstraints={containerRef}
-                dragElastic={0}
-                dragMomentum={false}
-                onDrag={handleDrag}
-                onPointerDown={handlePointerDown}
-            >
-               <SliderThumb className={styles.knobRefactored} />
-            </MotionDiv>
-        </div>
-    );
-};
-
-export default ColorTemperatureSlider;
+  return (
+    <div className={styles.container} style={{ '--position': `${fraction * 100}%` }}>
+      <input {...inputProps} />
+      <div className={styles.knobWrapper} ref={thumb} aria-hidden="true">
+        <SliderThumb className={styles.knobRefactored} />
+      </div>
+    </div>
+  );
+}

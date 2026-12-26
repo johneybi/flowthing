@@ -10,14 +10,13 @@ import styles from './Readout.module.css';
 const Readout = ({ 
   value, 
   unit = '°', 
-  label 
+  label,
+  valueAs = 'span',
+  className = ''
 }) => {
   return (
-    <div className={styles.display}>
-      <span className={styles.valueWrapper}>
-        {value}
-        {unit}
-      </span>
+    <div className={`${styles.display} ${className}`}>
+      {React.createElement(valueAs, { className: styles.valueWrapper }, value, unit)}
       {label && <span className={styles.label}>{label}</span>}
     </div>
   );

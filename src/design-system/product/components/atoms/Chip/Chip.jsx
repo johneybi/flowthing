@@ -4,6 +4,7 @@ import styles from './Chip.module.css';
 const Chip = ({ 
   label, 
   active = false, 
+  disabled = false,
   variant = 'solid', // 'solid' | 'ghost'
   onClick,
   className = '',
@@ -13,6 +14,7 @@ const Chip = ({
   return (
     <Component
       type={onClick ? 'button' : undefined}
+      disabled={onClick ? disabled : undefined}
       aria-pressed={onClick ? active : undefined}
       className={`
         ${styles.chip} 

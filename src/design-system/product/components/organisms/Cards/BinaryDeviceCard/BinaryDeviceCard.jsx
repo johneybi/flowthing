@@ -13,6 +13,8 @@ const BinaryDeviceCard = ({
   onClick, /* New Prop for Navigation */
   isActuatable = true,
   isConnected = true,
+  disabled = false,
+  switchLabel = '',
   variant = 'default',
   style = {},
   className = '',
@@ -60,12 +62,14 @@ const BinaryDeviceCard = ({
       </div>
       <div className={styles.actionWrapper}>
         <Button 
-          aria-label={name || 'Power'}
+          aria-label={switchLabel || name || 'Power'}
+          {...(switchLabel && { role: 'switch', 'aria-checked': isOn, 'aria-pressed': undefined })}
+          type="button"
           active={isOn} 
           icon={icon} 
           onClick={handleToggle}
           variant={buttonVariant}
-          disabled={!isConnected}
+          disabled={disabled || !isConnected}
         />
       </div>
     </div>

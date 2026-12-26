@@ -1,34 +1,87 @@
 .container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   position: relative;
-  width: 300px;
-  height: 300px;
-  /* background & shadow removed for transparent style */
-  border-radius: 50%; /* Kept for layout consistency if needed, though mostly visual */
+  width: min(100%, 300px);
+  margin-inline: auto;
+  aspect-ratio: 1;
+  flex: none;
+  container-type: inline-size;
   font-family: 'SUIT Variable', sans-serif;
   user-select: none;
 }
 
-/* Common style for indicators */
-.indicatorWrapper {
+.gauge {
   position: absolute;
-  width: 0; 
-  height: 0;
+  inset: 0;
   pointer-events: none;
+}
+
+.indicatorWrapper {
+  --dot-size: 8cqi;
+  position: absolute;
+  width: 0;
+  height: 0;
   transition: top 0.3s ease, left 0.3s ease;
   z-index: 20;
 }
 
-/* Center Content */
 .controls {
-  position: relative;
+  --comp-button-size: clamp(44px, 18cqi, 53px);
+  --gap: clamp(4px, calc(20cqi - 44px), 16px);
+  --available: calc(80cqi - 2 * (var(--comp-button-size) + var(--gap)));
+  position: absolute;
+  inset: 0 10%;
   z-index: 10;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) auto;
   align-items: center;
   justify-content: center;
-  gap: 16px; 
+  gap: var(--gap);
 }
 
+.controls button {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+.controls button:focus-visible {
+  outline: 3px solid var(--ref-palette-blue-700, Highlight);
+  outline-offset: 3px;
+}
+
+.readout {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.readout > div {
+  min-width: min(80px, 100%);
+}
+
+.readout > div > strong {
+  font-size: clamp(16px, calc(var(--available) / (var(--characters) * 0.65)), var(--comp-readout-value-size, 42px));
+  max-width: 100%;
+}
+
+@container (width < 220px) {
+  .controls {
+    inset: 15% 12% 20%;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto;
+    justify-items: center;
+    align-items: end;
+  }
+
+  .readout {
+    --available: 58cqi;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    max-width: var(--available);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicatorWrapper {
+    transition: none;
+  }
+}
