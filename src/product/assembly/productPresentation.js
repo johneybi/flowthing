@@ -47,6 +47,8 @@ export function describePresentation({ sections }) {
       zone:group.id,
       regions: regions.map(r => ({
         kind:r.kind, reason:r.reason, ids:regionIds(r), disclosure:r.disclosure,
+        ...(r.aside && { ambientId:r.aside.id }),
+        ...(r.tasks[0].placement && { proximity:r.tasks[0].placement }),
         writableIds:r.tasks.flatMap(t => [...t.items, ...(t.colors ?? [])]
           .filter(c => !c.readOnly && c.pattern !== 'Info').map(c => c.id)),
         references:r.tasks.flatMap(t => [t.observationId, ...(t.contextIds ?? [])].filter(Boolean)),

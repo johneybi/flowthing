@@ -149,11 +149,11 @@ function textPurpose(cap) {
       (/필터|\bfilter\b/.test(terms) && /잔량|잔여|남은|\bremaining\b/.test(terms))) {
     return 'maintenance';
   }
-  if (/누적|합계|이력|지난|직전|오늘|어제|일간|주간|월간|평균/.test(terms) ||
-      /\b(total|cumulative|history|today|yesterday|daily|weekly|monthly|average)\b/.test(terms)) {
+  if ((!cap.pattern || cap.pattern === 'Info') && (/누적|합계|이력|지난|직전|오늘|어제|일간|주간|월간|평균|이번\s*(달|주|월|해)|사용 일수|후 운전 시간/.test(terms) ||
+      /\b(total|cumulative|history|today|yesterday|daily|weekly|monthly|average|this month|this week)\b/.test(terms))) {
     return 'history';
   }
-  if (/표시등|상태등|백라이트|알림음|버튼음|완료음|알림$|\b(indicator|backlight|beep|chime|notification)\b/.test(terms)) {
+  if (/표시등|상태등|백라이트|알림음|경보음|버튼음|완료음|알림$|소리$|확인음|기억$|\b(indicator|backlight|beep|chime|notification)\b/.test(terms)) {
     return 'auxiliary';
   }
   if (cap.pattern === 'Info' && (/(남은|잔여|경과)\s*시간|\b(countdown|time remaining|remaining time|elapsed time)\b/.test(terms) ||
@@ -163,7 +163,7 @@ function textPurpose(cap) {
   if ((duration.test(unit) && cap.pattern === 'Linear') || timer.test(terms)) {
     return 'timer';
   }
-  if (cap.pattern === 'Info' && /상태$|수온$|^이번 |\b(status|current session)\b/.test(terms.trim())) return 'instant';
+  if (cap.pattern === 'Info' && /상태$|수온$|현재 단계|^이번 |\b(status|current session|current phase)\b/.test(terms.trim())) return 'instant';
   if (/모드|코스|프로그램|\b(mode|program|preset)\b/.test(terms)) return 'mode';
   if (/목표|희망|설정|\b(target|desired|set ?point|setting)\b/.test(terms)) return 'adjustment';
 

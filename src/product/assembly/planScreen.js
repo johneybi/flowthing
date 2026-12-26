@@ -1,4 +1,5 @@
 import { measureRegions } from './regionLayout.js';
+import { placeIndependentLimit, refineFocus } from './presentationContext.js';
 import { thermalMode } from './capabilityRelations.js';
 import { metricGroups, taskProfile } from './composeTasks.js';
 import { alertQuantity, isThreshold, operatingMode, purposeOf, runField, signalKind } from './purpose.js';
@@ -123,6 +124,7 @@ function placeObservationControls(tasks, byId) {
   const observations = leader.ids.map(id => byId.get(id));
   const signals = observations.filter(signalKind);
   const [signal] = signals;
+  if (!signals.length && tasks.some(t=>t.placement==='observation-context')) return;
   const modes = tasks.filter(t => t.ids.length === 1 && operatingMode(byId.get(t.primaryId)));
   if (signals.length === 1 && signalKind(signal) === 'quality' && modes.length === 1 &&
       modes[0].reason !== 'attention' && signal.subject === byId.get(modes[0].primaryId).subject) {
@@ -191,13 +193,14 @@ function describe(group) {
   });
   // Preserve the original bindings. Only adjust scan order when there is
   // a unique anchor, and never move a secondary task ahead of a correction.
+  refineFocus(tasks,byId);
   const leader = tasks[0];
-  if (leader?.pattern === 'operation' && !leader.runIds.length &&
+  if (leader?.pattern === 'operation' &&
       !tasks.some(t => t.reason === 'attention')) {
     const evidence = tasks.filter(t => t.pattern === 'metrics' && !t.support &&
       t.ids.every(id => {
         const c = byId.get(id);
-        return !signalKind(c) && !runField(c) && !stateRoles.has(c.role) &&
+        return purposeOf(c) === 'instant' && !signalKind(c) && !runField(c) && !stateRoles.has(c.role) &&
           (!c.subject || c.subject === byId.get(leader.primaryId).subject);
       }));
     for (const t of evidence.reverse()) {
@@ -205,7 +208,10 @@ function describe(group) {
       tasks.splice(1,0,{...t, placement:'process-context'});
     }
   }
-  if (leader?.pattern === 'metrics') placeObservationControls(tasks, byId);
+  if (leader?.pattern === 'metrics') {
+    placeObservationControls(tasks, byId);
+    placeIndependentLimit(tasks, byId);
+  }
   placeMode(tasks, byId);
   const repeatedReadings = tasks.every(t => t.pattern === 'metrics' &&
     !t.ids.some(id => signalKind(byId.get(id))) && t.reason !== 'attention')

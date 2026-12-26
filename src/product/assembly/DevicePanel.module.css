@@ -1752,6 +1752,22 @@
   background: var(--sys-color-text-secondary);
   color: white;
 }
+.ambient {
+  display: grid;
+  max-width: 100%;
+  justify-items: end;
+  align-self: start;
+  margin-inline-start: auto;
+  text-align: end;
+  font-size: 15px;
+  gap: 4px;
+}
+.screen .tasks .task .ambient .number {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 34px;
+}
+.screen .tasks .task .ambient .number small { font-size: .72em; }
 .headline {
   display: grid;
   justify-items: center;
@@ -1907,6 +1923,18 @@
   gap: 0;
 }
 .task[data-list="settings"] .row > span { color: var(--ink); }
+.panel[data-single="true"] .tasks[data-paired="false"] > .task[data-placement="related-duration"][data-kind="mode"] {
+  margin-top: 4px;
+}
+.task[data-placement="related-duration"] .stack > span:first-child {
+  font-size: 16px;
+  font-weight: 400;
+}
+.panel[data-single="true"] .tasks > [data-kind="history"]:not(:first-child) {
+  padding-top: var(--label-gap);
+  border-top: 1px solid var(--line);
+}
+.task[data-list="settings"] .duration .row { padding-block: 6px; }
 .task[data-list="settings"] .duration .stepper { gap: var(--choice-gap); }
 .task[data-list="settings"] .toggle { gap: 12px; color: var(--muted); font-weight: 500; }
 .panel[data-single="true"] .task[data-list="readings"] .metrics {
@@ -2024,6 +2052,47 @@
   padding-bottom: 16px;
 }
 .task[data-main="false"] .metric .number small { font-size: max(.64em, 13px); }
+.panel[data-single="true"] .tasks .task[data-main="false"] .metric[data-neutral="true"] .number {
+  font-size: 17px;
+  color: var(--muted);
+}
+.panel[data-single="true"] .tasks .task[data-placement="independent-sample"] .metric .number {
+  font-size: 32px;
+}
+.panel[data-single="true"] .tasks[data-paired="false"] > [data-placement="independent-limit"],
+.panel[data-single="true"] .tasks[data-paired="false"] > [data-placement="threshold-context"] {
+  margin-top: var(--label-gap);
+}
+.task:is([data-placement="independent-limit"],[data-placement="threshold-context"]) .precision .number {
+  font-size: 22px;
+}
+.comparison[data-threshold="true"] {
+  gap: 12px;
+  justify-items: stretch;
+}
+.comparison[data-threshold="true"] .observation {
+  background: none;
+  justify-content: space-between;
+  padding: 0;
+}
+.comparison[data-threshold="true"] .observation .current { font-size: 30px; }
+.comparison[data-threshold="true"] .stepper { width: 100%; }
+.comparison[data-threshold="true"] .number { font-size: 22px; }
+.panel[data-single="true"] .tasks .task[data-context="true"] .metric,
+.panel[data-single="true"] .tasks .task[data-context="true"] .metrics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.panel[data-single="true"] .tasks .task[data-context="true"] .metric {
+  grid-template-columns: minmax(0,1fr) fit-content(65%);
+  text-align: start;
+  justify-items: start;
+}
+.panel[data-single="true"] .tasks .task[data-context="true"] .metric > div { grid-column: 1/-1; }
+.panel[data-single="true"] .tasks .task[data-context="true"] .metric .number { text-align: end; }
+.task[data-pattern="metrics"] .evidence .row strong { font-size: 24px; font-weight: 500; }
+.panel[data-signal="true"] .task[data-pattern="metrics"] .evidence .row strong { font-size: 19px; }
 .program { color: var(--ink); font-size: 16px; font-weight: 550; }
 .tasks[data-layout="sequence"] .commands[data-process="true"][data-count="1"] .command {
   justify-self: center;

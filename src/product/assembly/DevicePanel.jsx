@@ -13,7 +13,7 @@ import ProductReadout from '../../design-system/product/components/molecules/Dis
 import TemperatureControl from '../../design-system/product/components/molecules/Circular/TemperatureControl/TemperatureControl.jsx';
 import ProductScope from '../../design-system/product/ProductScope.jsx';
 import { outsideRange, stateRoles } from './taskFacts.js';
-import { runField } from './purpose.js';
+import { isThreshold, runField } from './purpose.js';
 import { arrange, comparisonFor, dialTarget, hasRange, canSlide, canStep } from './productPresentation.js';
 import { colorLevels } from './lightPresentation.js';
 import createLightControls from './LightControls.jsx';
@@ -397,6 +397,13 @@ function ProcessStatus({ state, focus, program }) {
 function Setting({ cap, main = false }) {
   if (cap.readOnly || cap.pattern === 'Info') {
     const setpoint = ['coolTarget','heatTarget','temperatureTarget','humidityTarget','fridgeTarget'].includes(cap.role);
+    if (cap.pattern === 'Info' && ['mode','fanMode','program'].includes(cap.role)) {
+      return <div className={styles.row}>
+        <span className={styles.levelName}>{cap.label} <small>조회 전용</small></span>
+        <strong>{display(cap)}</strong>
+        <Notice cap={cap} />
+      </div>;
+    }
     return setpoint ? <div className={styles.passiveTarget}>
       <Readout cap={cap} /><small>조회 전용</small>
     </div> : <Readout cap={cap} />;
@@ -477,7 +484,15 @@ function Observation({ cap, compact }) {
   );
 }
 
-function Climate({ target, current, mode }) {
+function Ambient({ cap }) {
+  return <div className={styles.ambient}>
+    <Measurement cap={cap} />
+    <span>{cap.label}</span>
+    <Notice cap={cap} />
+  </div>;
+}
+
+function Climate({ target, current, mode, aside }) {
   const heating = target.role === 'heatTarget';
   const present = current && !current.stale && !current.off && Number.isFinite(current.value);
   const linked = mode && !mode.stale && !mode.off;
@@ -490,6 +505,7 @@ function Climate({ target, current, mode }) {
         <Notice cap={current} />
       </div>}
       {linked && <span className={styles.modeBadge}>{display(mode)} 모드</span>}
+      {aside}
     </div>
     <TemperatureControl targetTemp={target.value} currentTemp={present ? current.value : null}
       min={target.min} max={target.max} step={target.step} onChange={target.change}
@@ -505,22 +521,24 @@ function Climate({ target, current, mode }) {
   </div>;
 }
 
-function Comparison({ target, current, mode, dense }) {
+function Comparison({ target, current, mode, dense, aside }) {
   const climate = ['heatTarget', 'coolTarget'].includes(target.role);
   const fine = canStep(target);
-  if (!dense && dialTarget(target)) return <Climate target={target} current={current} mode={mode} />;
+  if (!dense && dialTarget(target)) return <Climate target={target} current={current} mode={mode} aside={aside} />;
   const steps = fine ? (target.max - target.min) / target.step : Infinity;
   const slide = canSlide(target) && (!fine || (!climate && target.role !== 'fridgeTarget' && steps > 30));
   const compact = !current?.stale && (climate || target.role === 'fridgeTarget') && current?.label === '현재 온도';
+  const sampleFirst = dense || isThreshold(target);
   const readout = <div className={styles.center}>
     <span>{target.off ? '저장된 ' : ''}{target.label}</span>
     <Measurement cap={target} />
   </div>;
   return (
-    <div className={styles.comparison} data-compact={dense}>
-      {dense && current && <Observation cap={current} compact={compact} />}
+    <div className={styles.comparison} data-compact={dense} data-threshold={isThreshold(target)}>
+      {sampleFirst && current && <Observation cap={current} compact={compact} />}
       {fine ? <Stepper cap={target}>{readout}</Stepper> : readout}
-      {!dense && current && <Observation cap={current} compact={compact} />}
+      {!sampleFirst && current && <Observation cap={current} compact={compact} />}
+      {aside}
       {slide && <Range cap={target} />}
       <Notice cap={target} />
     </div>
@@ -656,7 +674,7 @@ function Metrics({ readings, passive, main, task }) {
   );
 }
 
-function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit }) {
+function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit, aside }) {
   const { pattern, items, primary, observation } = task;
   const unused = new Set(items);
   const take = cap => {
@@ -691,7 +709,7 @@ function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit }) {
         <Setting cap={other} />
       </div>;
     } else {
-      hero = <Comparison target={target} current={current} mode={mode} dense={dense || target.off} />;
+      hero = <Comparison target={target} current={current} mode={mode} dense={dense || target.off} aside={aside} />;
       if (mode?.readOnly && !mode.stale && !mode.off && !dense && !target.off && dialTarget(target)) {
         unused.delete(mode);
       } else if (mode && !mode.readOnly) {
@@ -702,7 +720,7 @@ function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit }) {
   } else if (pattern === 'level' || media) {
     const level = media ? find('volume') : primary;
     const adjustment = level && unused.has(level) &&
-      <Level cap={take(level)} colors={task.colors} compact={dense || mixed || media} paired={paired} />;
+      <Level cap={take(level)} colors={task.colors} compact={dense || mixed || media} paired={paired} aside={aside} />;
     if (playback) {
       hero = <Status cap={playback} />;
       afterTransport = adjustment;
@@ -783,9 +801,10 @@ function GroupBody({ group }) {
       const main = task.priority === 'primary';
       return <div key={task.primaryId} className={styles.task} data-pattern={task.pattern}
         data-kind={kind} data-list={list} data-secondary-readings={region.secondaryReadings} data-main={main} data-support={task.support} data-context={context}
-        data-placement={task.placement} data-mixed={mixed}>
+        data-placement={task.placement ?? (region.reason === 'related-duration' ? region.reason : undefined)} data-mixed={mixed}>
         {disclosure === 'timer' ? <TimerSetting cap={task.items[0]} /> :
           <TaskBody task={task} alarmActive={group.alarmActive} main={main} circuit={group.parallelLevel}
+            aside={region.aside && <Ambient cap={region.aside} />}
             dense={task.compact ?? group.compact} mixed={mixed} paired={paired && main} />}
       </div>;
     });

@@ -1,4 +1,5 @@
 import { planSections } from './sectionPlan.js';
+import { placeAmbient } from './presentationContext.js';
 import { lightPresentation } from './lightPresentation.js';
 import { isSupply, purposeOf, runField, signalKind } from './purpose.js';
 
@@ -40,7 +41,7 @@ function formatRegion(region, group, preceding) {
 
 export function regionsFor(group) {
   const tasks = lightPresentation(group.tasks);
-  const regions = planSections(group,tasks);
+  const regions = placeAmbient(planSections(group,tasks),group);
   return regions.map((r,i) => formatRegion(r,group,regions[i-1]));
 }
 
@@ -56,5 +57,6 @@ export function measureRegions(zone, group) {
 }
 
 export function regionIds(region) {
-  return region.tasks.flatMap(t => [...t.items,...(t.colors ?? [])].map(c => c.id));
+  return [...region.tasks.flatMap(t => [...t.items,...(t.colors ?? [])].map(c => c.id)),
+    ...(region.aside ? [region.aside.id] : [])];
 }
