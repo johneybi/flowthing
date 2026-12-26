@@ -77,7 +77,10 @@ const normalizeDevices = devices => {
     const capabilities = new Map(spec.capabilities.map(capability => [capability.id, capability]));
     // Unknown/invalid observations stay absent; never clamp or use spec defaults.
     const values = Object.fromEntries(Object.entries(input.values).filter(([id, value]) => capabilities.has(id) && validObservation(capabilities.get(id), value)));
-    return { id: input.id, name: input.name, spec, revision: input.revision, available: input.available, values };
+    const observedAt = isRecord(input.observedAt) && Object.fromEntries(Object.entries(input.observedAt)
+      .filter(([id, time]) => Object.hasOwn(values, id) && Number.isFinite(time) && time >= 0));
+    return { id: input.id, name: input.name, spec, revision: input.revision, available: input.available, values,
+      ...(observedAt && { observedAt }) };
   });
 };
 
