@@ -1,0 +1,75 @@
+{
+  "device": "로봇청소기",
+  "room": "거실",
+  "capabilities": [
+    {
+      "id": "state",
+      "label": "청소 상태",
+      "value": "작동 중",
+      "unit": "",
+      "type": "sensor",
+      "role": "operationState"
+    },
+    {
+      "id": "vac-pause",
+      "type": "action",
+      "label": "일시 정지",
+      "command": {
+        "operation": "simulate",
+        "action": "pause"
+      }
+    },
+    {
+      "id": "vac-resume",
+      "type": "action",
+      "label": "청소 재개",
+      "command": {
+        "operation": "simulate",
+        "action": "resume"
+      }
+    },
+    {
+      "id": "vac-stop",
+      "type": "action",
+      "label": "청소 중지",
+      "command": {
+        "operation": "simulate",
+        "action": "stop"
+      }
+    },
+    {
+      "id": "vac-start",
+      "type": "action",
+      "label": "청소 시작",
+      "command": {
+        "operation": "simulate",
+        "action": "start"
+      }
+    },
+    {
+      "id": "suction",
+      "label": "흡입력",
+      "value": "표준",
+      "type": "enum",
+      "options": [
+        "저소음",
+        "표준",
+        "강력"
+      ]
+    },
+    {
+      "id": "battery",
+      "label": "배터리",
+      "value": 82,
+      "unit": "%",
+      "type": "sensor"
+    },
+    {
+      "id": "cleaned",
+      "label": "청소 면적",
+      "value": 19,
+      "unit": "m²",
+      "type": "sensor"
+    }
+  ]
+}

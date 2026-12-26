@@ -1,0 +1,48 @@
+{
+  "device": "조명 일체형 실링팬",
+  "room": "거실",
+  "capabilities": [
+    {
+      "id": "power",
+      "label": "전원",
+      "type": "switch",
+      "role": "power",
+      "value": true
+    },
+    {
+      "id": "light",
+      "label": "조명 밝기",
+      "value": 64,
+      "unit": "%",
+      "type": "range",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "role": "brightness",
+      "requiresPower": true
+    },
+    {
+      "id": "speed",
+      "label": "바람 세기",
+      "value": 3,
+      "unit": "단계",
+      "type": "range",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "requiresPower": true
+    },
+    {
+      "id": "air",
+      "label": "바람 모드",
+      "value": "일반",
+      "type": "enum",
+      "options": [
+        "일반",
+        "자연풍",
+        "수면"
+      ],
+      "requiresPower": true
+    }
+  ]
+}
