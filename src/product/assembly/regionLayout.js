@@ -29,10 +29,15 @@ function formatRegion(region, group, preceding) {
   // unrelated collection of controls is never swallowed by a general fold.
   const collapsible = archive && count >= 3 && readingsOnly(region) &&
     tasks.every(t => !t.attention && !t.items.some(c => c.feedback?.message || c.attention));
-  const expandable = kind === 'schedule' && group.items.length >= 4 &&
+  const expandable = kind === 'schedule' && (group.items.length >= 4 || group.repeatedControl) &&
     tasks.every(t => t.items.length === 1 && t.items[0].pattern === 'Linear' &&
       t.items[0].control === 'range' && !t.items[0].readOnly);
+  const trailing = !!group.repeatedControl && ['schedule','controls','history','maintenance'].includes(kind) &&
+    tasks.every(t => t.priority === 'secondary' && !t.placement && !t.colors &&
+      t.items.every(c => !signalKind(c) && c.role !== 'mode' && !runField(c) &&
+        (c.pattern === 'Binary' || t.support)));
   return {
+    trailing,
     ...region, context, secondaryReadings, collapsible, expandable,
     disclosure: expandable ? 'timer' : collapsible && group.fold ? kind : null,
     count,

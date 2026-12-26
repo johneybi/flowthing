@@ -20,6 +20,7 @@ import createLightControls from './LightControls.jsx';
 import { planReadingComparison } from './readingComparison.js';
 import ReadingComparison from './ReadingComparison.jsx';
 import { derivePanelState } from './derivePanelState.js';
+import { usePanelPlan } from './usePanelPlan.js';
 import { clampValue, keyboardValue } from '../../design-system/product/utils/range.js';
 import styles from './DevicePanel.module.css';
 
@@ -237,7 +238,7 @@ function Choices({ cap }) {
           <option value={-1} disabled>선택하세요</option>
           {cap.choices.map(({ label }, i) => <option key={i} value={i}>{label}</option>)}
         </select>
-      </div> : <div className={styles.chips}>
+      </div> : <div className={styles.chips} data-options={cap.choices.length}>
         {cap.choices.map(({ label, value }) => (
           <Chip key={typeof value + String(value)} variant="translucent" className={styles.choice}
             label={label} active={value === cap.value} disabled={!!cap.reason} onClick={() => cap.change(value)} />
@@ -674,7 +675,7 @@ function Metrics({ readings, passive, main, task }) {
   );
 }
 
-function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit, aside }) {
+function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit, compactChannels, aside, deferColors }) {
   const { pattern, items, primary, observation } = task;
   const unused = new Set(items);
   const take = cap => {
@@ -751,7 +752,8 @@ function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit, asid
   const commandSlot = commands && <div className={styles.slot} key="commands">{commands}</div>;
   return <>
     {hero}
-    {task.colors && <LightColors colors={task.colors} circuit={circuit} standalone={pattern === 'lightColor'} />}
+    {task.colors && !deferColors && <LightColors colors={task.colors} circuit={circuit} compactChannels={compactChannels}
+      standalone={pattern === 'lightColor'} />}
     {metrics.length > 0 && <Metrics readings={metrics} main={main} task={task} passive={task.placement === 'channel'} />}
     {before ? [commandSlot, ...extras] : [...extras, commandSlot]}
     {afterTransport}
@@ -777,8 +779,9 @@ function TimerSetting({ cap }) {
   </div>;
 }
 
-function GroupBody({ group }) {
-  const { regions, mixed, paired } = arrange(group);
+function GroupBody({ group, details = false }) {
+  const { regions, mixed, paired, detailChannels } = arrange(group);
+  const visible = regions.filter(region=>!!(group.separateDetails && region.trailing) === details);
   function renderRegion(region) {
     const { kind, tasks, disclosure, title, context } = region;
     const key = tasks[0].primaryId;
@@ -804,7 +807,8 @@ function GroupBody({ group }) {
         data-placement={task.placement ?? (region.reason === 'related-duration' ? region.reason : undefined)} data-mixed={mixed}>
         {disclosure === 'timer' ? <TimerSetting cap={task.items[0]} /> :
           <TaskBody task={task} alarmActive={group.alarmActive} main={main} circuit={group.parallelLevel}
-            aside={region.aside && <Ambient cap={region.aside} />}
+            deferColors={detailChannels.includes(task)}
+            compactChannels={group.compactChannels} aside={region.aside && <Ambient cap={region.aside} />}
             dense={task.compact ?? group.compact} mixed={mixed} paired={paired && main} />}
       </div>;
     });
@@ -820,15 +824,19 @@ function GroupBody({ group }) {
   const note = group.shared.map(message =>
     <div key={message} className={styles.shared} role="status">{message}</div>);
   return <>
-    {group.off && note}
-    <div className={styles.tasks} data-layout={group.layout} data-paired={paired}>{regions.map(renderRegion)}</div>
-    {!group.off && note}
+    {!details && group.off && note}
+    {details && detailChannels.map(task=>
+      <LightColors key={task.primaryId} colors={task.colors} circuit />)}
+    <div className={styles.tasks} data-layout={group.layout} data-paired={paired}>{visible.map(renderRegion)}</div>
+    {!details && !group.off && note}
   </>;
 }
 
 export default function DevicePanel(props) {
   const { spec, onChange, onAction } = props;
-  const { sections, offline, room } = derivePanelState(props);
+  const panel = useRef(null);
+  const screen = usePanelPlan(panel,props);
+  const { sections, offline, room } = derivePanelState({ ...props, screen });
   for (const section of sections) {
     for (const cap of [...section.items, section.power].filter(Boolean)) {
       cap.choices = optionsOf(cap);
@@ -851,7 +859,7 @@ export default function DevicePanel(props) {
   const alerts = sections.filter(s => s.alarmActive || s.items.some(c => c.attention && c.value === '오류'));
   return (
     <ProductScope className={styles.scope}>
-      <div className={styles.screen} lang="ko" data-offline={offline}>
+      <div ref={panel} className={styles.screen} lang="ko" data-offline={offline}>
         <div className={styles.header}>
           <div>
             {room && !spec.device.startsWith(room + ' ') && <span>{room}</span>}
@@ -898,6 +906,11 @@ export default function DevicePanel(props) {
             );
           })}
         </div>}
+        {!comparison && sections.filter(s=>s.separateDetails).map(group=>
+          <section key={group.id} className={styles.zoneDetails} data-circuit={group.parallelLevel} aria-label={group.label+' 부가 기능'}>
+            <h3>{group.label}</h3>
+            <GroupBody group={group} details />
+          </section>)}
       </div>
     </ProductScope>
   );

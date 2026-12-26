@@ -87,7 +87,7 @@ export function compileDeviceSpec(input, savedLayout, preferences) {
       proposedFocus: items.find(c => c.id === preferences?.focusId)?.id,
       unconfirmed: unconfirmed.map(c => c.id) };
   });
-  const screen = planScreen(groups);
+  const screen = planScreen(groups,{spec});
   if (Array.isArray(spec.sources)) checkCoverage(spec.sources, screen, controls, notices);
   const panel = derivePanelState({ spec, groups, screen, values:initial });
   const presentation = describePresentation(panel);

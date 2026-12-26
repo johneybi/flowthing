@@ -1,0 +1,459 @@
+[
+  {
+    "id": "a1",
+    "goal": "지금 어느 단계이고 건조가 끝날 때까지 몇 분 남았는가? 일시 정지와 종료를 구별하고 다음 건조 예약 시각을 남은 시간으로 오인하지 않는가?",
+    "anchor": "일시 정지",
+    "spec": {
+      "device": "운동화 건조기",
+      "room": "현관",
+      "capabilities": [
+        {"id": "mains", "label": "전원", "type": "boolean", "role": "power", "value": true},
+        {"id": "cycle", "label": "운전 상태", "type": "info", "role": "operationState", "value": "작동 중", "readOnly": true},
+        {"id": "phase", "label": "현재 단계", "type": "info", "value": "온풍 건조", "readOnly": true},
+        {"id": "left", "label": "남은 시간", "type": "info", "role": "remainingTime", "value": 23, "unit": "분", "readOnly": true},
+        {"id": "pause", "label": "일시 정지", "type": "action", "role": "action", "action": "pause", "command": {"operation": "simulate", "action": "pause"}},
+        {"id": "stop", "label": "건조 종료", "type": "action", "role": "action", "action": "stop", "command": {"operation": "simulate", "action": "stop"}},
+        {"id": "course", "label": "건조 코스", "type": "info", "role": "program", "value": "운동화", "readOnly": true},
+        {"id": "outlet", "label": "토출 온도", "type": "info", "role": "temperature", "value": 38.5, "unit": "°C", "readOnly": true},
+        {"id": "chime", "label": "건조 완료 알림음", "type": "boolean", "role": "auxiliary", "value": true},
+        {"id": "aftercare", "label": "건조 후 주기적 송풍", "type": "boolean", "value": false},
+        {"id": "delay", "label": "다음 건조 종료 예약", "type": "enum", "role": "schedule", "value": "예약 없음", "options": ["예약 없음", "오전 7시", "오전 8시"]},
+        {"id": "mesh", "label": "먼지망 청소까지", "type": "info", "role": "maintenance", "value": 12, "unit": "회", "readOnly": true}
+      ]
+    },
+    "remove": ["course", "outlet", "chime", "aftercare", "delay", "mesh"]
+  },
+  {
+    "id": "a2",
+    "goal": "지금 방 습도는 얼마이고 어디서 목표 습도를 바꾸는가? 물통 잔량을 습도로 오인하지 않는가?",
+    "anchor": "목표 습도 내리기",
+    "spec": {
+      "device": "기화식 가습기",
+      "room": "아이 방",
+      "capabilities": [
+        {"id": "mains", "label": "전원", "type": "boolean", "role": "power", "value": true},
+        {"id": "nearby", "label": "현재 습도", "type": "info", "role": "humidity", "value": 37.6, "unit": "%", "readOnly": true, "subject": "room"},
+        {"id": "set", "label": "목표 습도", "type": "range", "role": "humidityTarget", "value": 50, "unit": "%", "min": 35, "max": 70, "step": 5, "subject": "room", "observationId": "nearby"},
+        {"id": "tank", "label": "물통 잔량", "type": "info", "role": "waterLevel", "value": 64, "unit": "%", "readOnly": true},
+        {"id": "flow", "label": "송풍 세기", "type": "enum", "role": "fanMode", "value": "중간", "options": ["약하게", "중간", "강하게"]},
+        {"id": "air", "label": "실내 온도", "type": "info", "role": "temperature", "value": 21.3, "unit": "°C", "readOnly": true},
+        {"id": "sleep", "label": "자동 꺼짐", "type": "range", "role": "timer", "value": 120, "unit": "분", "min": 0, "max": 480, "step": 30},
+        {"id": "wick", "label": "전원을 끌 때 필터 말리기", "type": "boolean", "role": "auxiliary", "value": true},
+        {"id": "dim", "label": "취침 중 표시등 끄기", "type": "boolean", "role": "indicatorLight", "value": true},
+        {"id": "refill", "label": "오늘 보충한 물", "type": "info", "role": "history", "value": 1.8, "unit": "L", "readOnly": true}
+      ]
+    },
+    "remove": ["flow", "air", "sleep", "wick", "dim", "refill"]
+  },
+  {
+    "id": "a3",
+    "goal": "매트의 어느 쪽 표면이 더 따뜻하고 왼쪽 설정만 어떻게 낮추는가? 양쪽의 실측과 설정, 각 구역의 꺼짐 예약을 구별할 수 있는가?",
+    "anchor": "왼쪽 설정 온도 내리기",
+    "spec": {
+      "device": "두 자리 온수 매트",
+      "room": "안방",
+      "capabilities": [
+        {"id": "leftHeat", "label": "난방", "type": "boolean", "role": "power", "value": true, "groupId": "left", "groupLabel": "왼쪽"},
+        {"id": "leftSurface", "label": "매트 표면 온도", "type": "info", "role": "temperature", "value": 34.8, "unit": "°C", "readOnly": true, "groupId": "left", "groupLabel": "왼쪽"},
+        {"id": "leftSet", "label": "설정 온도", "type": "range", "role": "temperatureTarget", "value": 35.5, "unit": "°C", "min": 25, "max": 40, "step": 0.5, "observationId": "leftSurface", "groupId": "left", "groupLabel": "왼쪽"},
+        {"id": "rightHeat", "label": "난방", "type": "boolean", "role": "power", "value": true, "groupId": "right", "groupLabel": "오른쪽"},
+        {"id": "rightSurface", "label": "매트 표면 온도", "type": "info", "role": "temperature", "value": 31.2, "unit": "°C", "readOnly": true, "groupId": "right", "groupLabel": "오른쪽"},
+        {"id": "rightSet", "label": "설정 온도", "type": "range", "role": "temperatureTarget", "value": 32, "unit": "°C", "min": 25, "max": 40, "step": 0.5, "observationId": "rightSurface", "groupId": "right", "groupLabel": "오른쪽"},
+        {"id": "leftDelay", "label": "꺼짐 예약", "type": "range", "role": "timer", "value": 90, "unit": "분", "min": 0, "max": 480, "step": 30, "groupId": "left", "groupLabel": "왼쪽"},
+        {"id": "leftSleep", "label": "잠든 뒤 온도 낮추기", "type": "boolean", "role": "auxiliary", "value": true, "groupId": "left", "groupLabel": "왼쪽"},
+        {"id": "leftUsage", "label": "어젯밤 사용 시간", "type": "info", "role": "history", "value": 380, "unit": "분", "readOnly": true, "groupId": "left", "groupLabel": "왼쪽"},
+        {"id": "rightDelay", "label": "꺼짐 예약", "type": "range", "role": "timer", "value": 180, "unit": "분", "min": 0, "max": 480, "step": 30, "groupId": "right", "groupLabel": "오른쪽"},
+        {"id": "rightSleep", "label": "잠든 뒤 온도 낮추기", "type": "boolean", "role": "auxiliary", "value": false, "groupId": "right", "groupLabel": "오른쪽"},
+        {"id": "rightUsage", "label": "어젯밤 사용 시간", "type": "info", "role": "history", "value": 415, "unit": "분", "readOnly": true, "groupId": "right", "groupLabel": "오른쪽"}
+      ]
+    },
+    "remove": ["leftDelay", "leftSleep", "leftUsage", "rightDelay", "rightSleep", "rightUsage"]
+  },
+  {
+    "id": "a4",
+    "goal": "선풍기가 켜져 있고 현재 풍량은 얼마인가? 전원 조작과 조회 전용인 풍량 설정·실측을 구분할 수 있는가?",
+    "anchor": "전원",
+    "spec": {
+      "deviceType": {
+        "id": 43,
+        "name": "Fan"
+      },
+      "deviceName": "탁상 선풍기",
+      "location": "서재",
+      "endpoints": [
+        {
+          "endpointId": 1,
+          "clusters": [
+            {"clusterId": 6, "clusterName": "OnOff", "attributes": {"onOff": true}, "commands": ["On", "Off"]},
+            {"clusterId": 514, "clusterName": "FanControl", "attributes": {"fanMode": 2, "percentCurrent": 56}, "commands": []},
+            {"clusterId": 1026, "clusterName": "TemperatureMeasurement", "attributes": {"measuredValue": 2650}, "commands": []},
+            {"clusterId": 1029, "clusterName": "RelativeHumidityMeasurement", "attributes": {"measuredValue": 5230}, "commands": []}
+          ]
+        }
+      ]
+    },
+    "remove": [],
+    "baseSpec": {
+      "deviceType": {
+        "id": 43,
+        "name": "Fan"
+      },
+      "deviceName": "탁상 선풍기",
+      "location": "서재",
+      "endpoints": [
+        {
+          "endpointId": 1,
+          "clusters": [
+            {"clusterId": 6, "clusterName": "OnOff", "attributes": {"onOff": true}, "commands": ["On", "Off"]},
+            {"clusterId": 514, "clusterName": "FanControl", "attributes": {"fanMode": 2, "percentCurrent": 56}, "commands": []}
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "a5",
+    "goal": "지금 물 온도는 얼마이고 어디서 보온 온도를 고르는가? 한 번에 받을 물의 양과 물통 잔량을 구분할 수 있는가?",
+    "anchor": "보온 온도",
+    "spec": {
+      "device": "분유용 보온 포트",
+      "room": "주방",
+      "capabilities": [
+        {"id": "probe", "label": "현재 물 온도", "type": "info", "value": 46.3, "unit": "°C", "readOnly": true},
+        {"id": "keep", "label": "보온 온도", "type": "enum", "value": "45도", "options": ["40도", "45도", "50도"]},
+        {"id": "cup", "label": "한 번에 받을 양", "type": "enum", "value": "120밀리리터", "options": ["80밀리리터", "120밀리리터", "160밀리리터"]},
+        {"id": "water", "label": "물통 잔량", "type": "info", "value": 820, "unit": "mL", "readOnly": true},
+        {"id": "lock", "label": "출수 버튼 잠금", "type": "boolean", "value": true},
+        {"id": "beep", "label": "출수 완료 소리", "type": "boolean", "value": false},
+        {"id": "last", "label": "지난번에 받은 양", "type": "info", "value": 160, "unit": "mL", "readOnly": true},
+        {"id": "clean", "label": "마지막 세척 후 사용 일수", "type": "info", "value": 4, "unit": "일", "readOnly": true}
+      ]
+    },
+    "remove": ["lock", "beep", "last", "clean"]
+  },
+  {
+    "id": "a6",
+    "goal": "후드가 지금 어느 세기로 공기를 빨아들이고 어디서 바꾸는가? 조리대 조명과 조리 후 자동 환기를 따로 켜고 끌 수 있는가?",
+    "anchor": "환기 세기",
+    "spec": {
+      "device": "주방 후드",
+      "room": "주방",
+      "capabilities": [
+        {"id": "fan", "label": "환기 세기", "type": "enum", "value": "강풍", "options": ["정지", "약풍", "중풍", "강풍"]},
+        {"id": "lamp", "label": "조리대 조명", "type": "boolean", "value": false},
+        {"id": "purge", "label": "조리 후 자동 환기", "type": "boolean", "value": true},
+        {"id": "delay", "label": "조리 후 환기 시간", "type": "enum", "value": "10분", "options": ["5분", "10분", "15분"]},
+        {"id": "gesture", "label": "손짓으로 조작", "type": "boolean", "value": true},
+        {"id": "sound", "label": "버튼 소리", "type": "boolean", "value": false},
+        {"id": "oil", "label": "기름망 세척 후 운전 시간", "type": "info", "value": 26, "unit": "시간", "readOnly": true},
+        {"id": "today", "label": "오늘 환기 시간", "type": "info", "value": 48, "unit": "분", "readOnly": true}
+      ]
+    },
+    "remove": ["delay", "gesture", "sound", "oil", "today"]
+  },
+  {
+    "id": "s1",
+    "goal": "지금 흙에 수분이 얼마나 있고 어디서 물 주기 알림 기준을 바꾸는가? 현재 수분과 오늘의 최저·최고 기록을 구분할 수 있는가?",
+    "anchor": "23.8%",
+    "spec": {
+      "device": "화분 수분계",
+      "room": "베란다",
+      "capabilities": [
+        {"id": "moisture", "label": "현재 흙 수분", "type": "info", "value": 23.8, "unit": "%", "readOnly": true, "subject": "soil", "quantity": "moisture"},
+        {"id": "low", "label": "물 주기 알림 기준", "type": "range", "value": 25, "unit": "%", "min": 10, "max": 60, "step": 1, "subject": "soil", "quantity": "moisture"},
+        {"id": "alert", "label": "물 주기 알림", "type": "info", "role": "alarm", "value": true, "readOnly": true, "subject": "soil"},
+        {"id": "min", "label": "오늘 최저 수분", "type": "info", "role": "history", "value": 21.4, "unit": "%", "readOnly": true, "subject": "soil"},
+        {"id": "max", "label": "오늘 최고 수분", "type": "info", "role": "history", "value": 34.1, "unit": "%", "readOnly": true, "subject": "soil"},
+        {"id": "watered", "label": "마지막 물 주기", "type": "info", "role": "history", "value": "사흘 전", "readOnly": true},
+        {"id": "soilTemp", "label": "흙 온도", "type": "info", "role": "temperature", "value": 18.6, "unit": "°C", "readOnly": true},
+        {"id": "cell", "label": "배터리 잔량", "type": "info", "role": "battery", "value": 76, "unit": "%", "readOnly": true}
+      ]
+    },
+    "remove": ["min", "max", "watered", "soilTemp", "cell"]
+  },
+  {
+    "id": "s2",
+    "goal": "지금 냉동실 안은 몇 도이고 고온 경보가 발생했는가? 경보 기준을 바꿀 때 보관 온도를 조절한다고 오인하지 않는가?",
+    "anchor": "-16.7°C",
+    "spec": {
+      "device": "냉동실 무선 온도계",
+      "room": "주방",
+      "capabilities": [
+        {"id": "air", "label": "현재 내부 온도", "type": "info", "role": "temperature", "value": -16.7, "unit": "°C", "readOnly": true, "subject": "freezer"},
+        {"id": "high", "label": "고온 경보", "type": "info", "role": "alarm", "value": false, "readOnly": true, "subject": "freezer"},
+        {"id": "limit", "label": "고온 경보 기준", "type": "range", "role": "threshold", "value": -12, "unit": "°C", "min": -20, "max": -5, "step": 0.5, "subject": "freezer", "quantity": "temperature"},
+        {"id": "min", "label": "지난 24시간 최저 온도", "type": "info", "role": "history", "value": -21.6, "unit": "°C", "readOnly": true},
+        {"id": "max", "label": "지난 24시간 최고 온도", "type": "info", "role": "history", "value": -14.3, "unit": "°C", "readOnly": true},
+        {"id": "open", "label": "문 상태", "type": "info", "role": "door", "value": false, "readOnly": true},
+        {"id": "hold", "label": "경보 전 대기 시간", "type": "range", "role": "delay", "value": 10, "unit": "분", "min": 1, "max": 30, "step": 1},
+        {"id": "sound", "label": "수신기 경보음", "type": "boolean", "value": true},
+        {"id": "cell", "label": "센서 전지 잔량", "type": "info", "role": "battery", "value": 43, "unit": "%", "readOnly": true}
+      ]
+    },
+    "remove": ["min", "max", "open", "hold", "sound", "cell"]
+  },
+  {
+    "id": "s3",
+    "goal": "창가와 침대 옆 중 어디가 얼마나 더 습한가? 같은 위치의 온도와 습도를 짝지어 읽고 두 곳 모두 조회 전용임을 알 수 있는가?",
+    "anchor": "68.4%",
+    "spec": {
+      "deviceType": {
+        "id": 770,
+        "name": "Humidity Sensor"
+      },
+      "deviceName": "침실 무선 온습도계",
+      "location": "침실",
+      "endpoints": [
+        {
+          "endpointId": 1,
+          "label": "창가",
+          "clusters": [
+            {"clusterId": 1029, "clusterName": "RelativeHumidityMeasurement", "attributes": {"measuredValue": 6840}, "commands": []},
+            {"clusterId": 1026, "clusterName": "TemperatureMeasurement", "attributes": {"measuredValue": 1780}, "commands": []}
+          ]
+        },
+        {
+          "endpointId": 2,
+          "label": "침대 옆",
+          "clusters": [
+            {"clusterId": 1029, "clusterName": "RelativeHumidityMeasurement", "attributes": {"measuredValue": 5530}, "commands": []},
+            {"clusterId": 1026, "clusterName": "TemperatureMeasurement", "attributes": {"measuredValue": 2140}, "commands": []}
+          ]
+        }
+      ]
+    },
+    "remove": [],
+    "baseSpec": {
+      "deviceType": {
+        "id": 770,
+        "name": "Humidity Sensor"
+      },
+      "deviceName": "침실 무선 온습도계",
+      "location": "침실",
+      "endpoints": [
+        {
+          "endpointId": 1,
+          "label": "창가",
+          "clusters": [
+            {"clusterId": 1029, "clusterName": "RelativeHumidityMeasurement", "attributes": {"measuredValue": 6840}, "commands": []}
+          ]
+        },
+        {
+          "endpointId": 2,
+          "label": "침대 옆",
+          "clusters": [
+            {"clusterId": 1029, "clusterName": "RelativeHumidityMeasurement", "attributes": {"measuredValue": 5530}, "commands": []}
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "s4",
+    "goal": "지금 이산화탄소 농도는 얼마이고 환기 알림은 발생했는가? 알림 기준을 바꿀 때 실측과 어제의 최고치를 구분할 수 있는가?",
+    "anchor": "환기 알림 기준",
+    "spec": {
+      "device": "실내 이산화탄소 측정기",
+      "room": "공부방",
+      "capabilities": [
+        {"id": "gas", "label": "현재 이산화탄소 농도", "type": "info", "role": "concentration", "value": 1286, "unit": "ppm", "readOnly": true, "subject": "co2"},
+        {"id": "signal", "label": "환기 알림", "type": "info", "role": "alarm", "value": true, "readOnly": true, "subject": "co2"},
+        {"id": "threshold", "label": "환기 알림 기준", "type": "enum", "role": "threshold", "value": "1,200 ppm", "options": ["800 ppm", "1,000 ppm", "1,200 ppm"], "subject": "co2"},
+        {"id": "peak", "label": "어제 최고 농도", "type": "info", "role": "history", "value": 1572, "unit": "ppm", "readOnly": true},
+        {"id": "mean", "label": "지난 한 시간 평균 농도", "type": "info", "role": "history", "value": 1054, "unit": "ppm", "readOnly": true},
+        {"id": "heat", "label": "실내 온도", "type": "info", "role": "temperature", "value": 23.9, "unit": "°C", "readOnly": true},
+        {"id": "led", "label": "공기 상태 표시등", "type": "boolean", "role": "indicatorLight", "value": true},
+        {"id": "mute", "label": "취침 시간에는 알림음 끄기", "type": "boolean", "value": true},
+        {"id": "refresh", "label": "측정 간격", "type": "enum", "value": "1분", "options": ["30초", "1분", "5분"]}
+      ]
+    },
+    "remove": ["peak", "mean", "heat", "led", "mute", "refresh"]
+  },
+  {
+    "id": "s5",
+    "goal": "어느 감지선에서 지금 물이 감지되며 몇 분째인가? 다른 곳의 과거 기록과 구별하고 현재 상태가 조회 전용임을 알 수 있는가?",
+    "anchor": "7분",
+    "spec": {
+      "device": "두 곳 누수 감지기",
+      "room": "다용도실",
+      "capabilities": [
+        {"id": "wet", "label": "물 감지", "type": "info", "role": "detection", "value": true, "readOnly": true, "groupId": "drain", "groupLabel": "세탁기 배수구"},
+        {"id": "duration", "label": "현재 감지 지속 시간", "type": "info", "role": "elapsedTime", "value": 7, "unit": "분", "readOnly": true, "groupId": "drain", "groupLabel": "세탁기 배수구"},
+        {"id": "drip", "label": "물 감지", "type": "info", "role": "detection", "value": false, "readOnly": true, "groupId": "inlet", "groupLabel": "수도꼭지 아래"},
+        {"id": "last", "label": "마지막 감지", "type": "info", "role": "history", "value": "지난주 토요일", "readOnly": true, "groupId": "inlet", "groupLabel": "수도꼭지 아래"},
+        {"id": "count", "label": "오늘 감지 횟수", "type": "info", "role": "history", "value": 1, "unit": "회", "readOnly": true, "groupId": "drain", "groupLabel": "세탁기 배수구"},
+        {"id": "wire", "label": "감지선 연결 상태", "type": "info", "value": "연결됨", "readOnly": true, "groupId": "drain", "groupLabel": "세탁기 배수구"},
+        {"id": "prior", "label": "지난번 감지 지속 시간", "type": "info", "role": "history", "value": 4, "unit": "분", "readOnly": true, "groupId": "inlet", "groupLabel": "수도꼭지 아래"},
+        {"id": "check", "label": "감지선 연결 상태", "type": "info", "value": "연결됨", "readOnly": true, "groupId": "inlet", "groupLabel": "수도꼭지 아래"}
+      ]
+    },
+    "remove": ["count", "wire", "prior", "check"]
+  },
+  {
+    "id": "s6",
+    "goal": "지금 쓰는 전력은 얼마인가? 오늘과 이번 달의 누적 사용량을 구별하고 전원 조작 기능이 없음을 알 수 있는가?",
+    "anchor": "386 W",
+    "spec": {
+      "device": "분전함 전력 측정기",
+      "room": "현관",
+      "capabilities": [
+        {"id": "p", "label": "현재 소비 전력", "type": "info", "value": 386, "unit": "W", "readOnly": true},
+        {"id": "day", "label": "오늘 누적 사용량", "type": "info", "value": 5.72, "unit": "kWh", "readOnly": true},
+        {"id": "month", "label": "이번 달 사용량", "type": "info", "value": 142.68, "unit": "kWh", "readOnly": true},
+        {"id": "peak", "label": "오늘 최대 소비 전력", "type": "info", "value": 2310, "unit": "W", "readOnly": true},
+        {"id": "previous", "label": "지난달 사용량", "type": "info", "value": 218.94, "unit": "kWh", "readOnly": true},
+        {"id": "v", "label": "현재 전압", "type": "info", "value": 222.4, "unit": "V", "readOnly": true},
+        {"id": "i", "label": "현재 전류", "type": "info", "value": 1.82, "unit": "A", "readOnly": true},
+        {"id": "pf", "label": "역률", "type": "info", "value": 95.4, "unit": "%", "readOnly": true}
+      ]
+    },
+    "remove": ["peak", "previous", "v", "i", "pf"]
+  },
+  {
+    "id": "l1",
+    "goal": "지금 책상이 얼마나 밝고 어디서 밝기를 바꾸는가? 빛의 색온도와 휴식 알림 시간을 구분할 수 있는가?",
+    "anchor": "책상 밝기",
+    "spec": {
+      "device": "학습용 책상등",
+      "room": "공부방",
+      "capabilities": [
+        {"id": "mains", "label": "전원", "type": "boolean", "role": "power", "value": true},
+        {"id": "task", "label": "책상 밝기", "type": "range", "role": "brightness", "value": 73, "unit": "%", "min": 1, "max": 100, "step": 1},
+        {"id": "white", "label": "색온도", "type": "range", "role": "colorTemperature", "value": 4400, "unit": "K", "min": 2700, "max": 6500, "step": 100},
+        {"id": "breaks", "label": "눈 휴식 알림", "type": "boolean", "value": true},
+        {"id": "interval", "label": "휴식 알림 간격", "type": "range", "role": "timer", "value": 45, "unit": "분", "min": 15, "max": 90, "step": 5},
+        {"id": "fade", "label": "켤 때 천천히 밝아지기", "type": "boolean", "role": "auxiliary", "value": true},
+        {"id": "memory", "label": "지난 밝기 기억", "type": "boolean", "value": true},
+        {"id": "time", "label": "오늘 켜 둔 시간", "type": "info", "role": "history", "value": 87, "unit": "분", "readOnly": true}
+      ]
+    },
+    "remove": ["breaks", "interval", "fade", "memory", "time"]
+  },
+  {
+    "id": "l2",
+    "goal": "세 회로 중 어디가 켜져 있고 식탁 쪽만 어떻게 밝게 하는가? 꺼진 회로의 저장값을 실제 밝기로 오인하지 않는가?",
+    "anchor": "식탁 밝기",
+    "spec": {
+      "device": "주방 조명 스위치",
+      "room": "주방",
+      "capabilities": [
+        {"id": "tableSwitch", "label": "전원", "type": "boolean", "role": "power", "value": true, "groupId": "table", "groupLabel": "식탁"},
+        {"id": "tableDim", "label": "밝기", "type": "range", "role": "brightness", "value": 42, "unit": "%", "min": 1, "max": 100, "step": 1, "requiresPower": true, "groupId": "table", "groupLabel": "식탁"},
+        {"id": "sinkSwitch", "label": "전원", "type": "boolean", "role": "power", "value": false, "groupId": "sink", "groupLabel": "싱크대"},
+        {"id": "sinkDim", "label": "밝기", "type": "range", "role": "brightness", "value": 86, "unit": "%", "min": 1, "max": 100, "step": 1, "requiresPower": true, "groupId": "sink", "groupLabel": "싱크대"},
+        {"id": "barSwitch", "label": "전원", "type": "boolean", "role": "power", "value": true, "groupId": "bar", "groupLabel": "아일랜드 조리대"},
+        {"id": "barDim", "label": "밝기", "type": "range", "role": "brightness", "value": 68, "unit": "%", "min": 1, "max": 100, "step": 1, "requiresPower": true, "groupId": "bar", "groupLabel": "아일랜드 조리대"},
+        {"id": "warmth", "label": "색온도", "type": "range", "role": "colorTemperature", "value": 3000, "unit": "K", "min": 2700, "max": 6500, "step": 100, "groupId": "table", "groupLabel": "식탁"},
+        {"id": "dinner", "label": "자동 꺼짐", "type": "range", "role": "timer", "value": 60, "unit": "분", "min": 0, "max": 180, "step": 10, "groupId": "table", "groupLabel": "식탁"},
+        {"id": "motion", "label": "움직이면 자동 점등", "type": "boolean", "role": "auxiliary", "value": true, "requiresPower": false, "groupId": "sink", "groupLabel": "싱크대"},
+        {"id": "recall", "label": "다시 켤 때 마지막 밝기 사용", "type": "boolean", "value": true, "groupId": "bar", "groupLabel": "아일랜드 조리대"},
+        {"id": "hours", "label": "오늘 점등 시간", "type": "info", "role": "history", "value": 39, "unit": "분", "readOnly": true, "groupId": "bar", "groupLabel": "아일랜드 조리대"}
+      ]
+    },
+    "remove": ["warmth", "dinner", "motion", "recall", "hours"]
+  },
+  {
+    "id": "l3",
+    "goal": "지금 불이 켜져 있고 어느 정도 밝은가? 밝기를 바꿀 때 색온도와 현재 색상 모드를 혼동하지 않는가?",
+    "anchor": "밝기",
+    "spec": {
+      "deviceType": {
+        "id": 268,
+        "name": "Color Temperature Light"
+      },
+      "deviceName": "침대 머리맡 독서등",
+      "location": "안방",
+      "endpoints": [
+        {
+          "endpointId": 1,
+          "clusters": [
+            {"clusterId": 6, "clusterName": "OnOff", "attributes": {"onOff": true}, "commands": ["On", "Off"]},
+            {"clusterId": 8, "clusterName": "LevelControl", "attributes": {"currentLevel": 61, "minLevel": 1, "maxLevel": 254}, "commands": ["MoveToLevel"]},
+            {"clusterId": 768, "clusterName": "ColorControl", "attributes": {"colorMode": 2, "colorTemperatureMireds": 345, "colorTempPhysicalMinMireds": 200, "colorTempPhysicalMaxMireds": 454}, "commands": ["MoveToColorTemperature"]}
+          ]
+        }
+      ]
+    },
+    "remove": [],
+    "baseSpec": {
+      "deviceType": {
+        "id": 268,
+        "name": "Color Temperature Light"
+      },
+      "deviceName": "침대 머리맡 독서등",
+      "location": "안방",
+      "endpoints": [
+        {
+          "endpointId": 1,
+          "clusters": [
+            {"clusterId": 6, "clusterName": "OnOff", "attributes": {"onOff": true}, "commands": ["On", "Off"]},
+            {"clusterId": 8, "clusterName": "LevelControl", "attributes": {"currentLevel": 61, "minLevel": 1, "maxLevel": 254}, "commands": ["MoveToLevel"]}
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "l4",
+    "goal": "자동 점등을 쓰는 지금 불이 켜져 있는가? 다음 감지 때 쓸 밝기를 바꾸면서 현재 주변 조도와 점등 유지 시간을 구분할 수 있는가?",
+    "anchor": "자동 점등",
+    "spec": {
+      "device": "현관 센서등",
+      "room": "현관",
+      "capabilities": [
+        {"id": "lamp", "label": "현재 점등 상태", "type": "info", "value": "꺼짐", "readOnly": true},
+        {"id": "movement", "label": "움직임 감지", "type": "info", "role": "detection", "value": false, "readOnly": true},
+        {"id": "auto", "label": "자동 점등", "type": "boolean", "role": "mode", "value": true},
+        {"id": "next", "label": "감지 시 밝기", "type": "range", "role": "intensity", "value": 35, "unit": "%", "min": 5, "max": 100, "step": 5},
+        {"id": "ambient", "label": "주변 조도", "type": "info", "role": "illuminance", "value": 12, "unit": "lx", "readOnly": true},
+        {"id": "hold", "label": "감지 후 점등 유지 시간", "type": "range", "role": "delay", "value": 45, "unit": "초", "min": 15, "max": 180, "step": 15},
+        {"id": "dark", "label": "자동 점등 조도 기준", "type": "range", "role": "threshold", "value": 30, "unit": "lx", "min": 5, "max": 100, "step": 5},
+        {"id": "sensitivity", "label": "움직임 감지 민감도", "type": "enum", "value": "보통", "options": ["낮음", "보통", "높음"]},
+        {"id": "night", "label": "늦은 밤에는 밝기 절반으로 줄이기", "type": "boolean", "value": false},
+        {"id": "count", "label": "어제 자동으로 켜진 횟수", "type": "info", "role": "history", "value": 16, "unit": "회", "readOnly": true}
+      ]
+    },
+    "remove": ["hold", "dark", "sensitivity", "night", "count"]
+  },
+  {
+    "id": "l5",
+    "goal": "지금 간접등의 밝기와 색상은 어떻고 어디서 밝기를 바꾸는가? 현재 적용된 색과 저장된 흰빛 설정을 구별할 수 있는가?",
+    "anchor": "간접등 밝기",
+    "spec": {
+      "device": "소파 뒤 간접등",
+      "room": "거실",
+      "capabilities": [
+        {"id": "mains", "label": "전원", "type": "boolean", "role": "power", "value": true},
+        {"id": "strip", "label": "간접등 밝기", "type": "range", "role": "brightness", "value": 28, "unit": "%", "min": 1, "max": 100, "step": 1},
+        {"id": "style", "label": "현재 색상 모드", "type": "info", "role": "colorMode", "value": "색상·채도", "readOnly": true},
+        {"id": "tint", "label": "색상", "type": "range", "role": "hue", "value": 212, "unit": "°", "min": 0, "max": 360, "step": 1},
+        {"id": "chroma", "label": "채도", "type": "range", "role": "saturation", "value": 47, "unit": "%", "min": 0, "max": 100, "step": 1},
+        {"id": "white", "label": "흰빛 색온도", "type": "range", "role": "colorTemperature", "value": 3200, "unit": "K", "min": 2700, "max": 6500, "step": 100},
+        {"id": "fade", "label": "색이 바뀌는 속도", "type": "enum", "value": "천천히", "options": ["즉시", "부드럽게", "천천히"]},
+        {"id": "end", "label": "꺼짐 예약", "type": "range", "role": "timer", "value": 40, "unit": "분", "min": 0, "max": 180, "step": 10},
+        {"id": "sync", "label": "텔레비전과 함께 끄기", "type": "boolean", "value": true}
+      ]
+    },
+    "remove": ["white", "fade", "end", "sync"]
+  },
+  {
+    "id": "l6",
+    "goal": "거울 앞 조명은 켜져 있고 어디서 밝기 단계를 바꾸는가? 테두리 불빛과 김 서림 방지 기능을 각각 따로 조작할 수 있는가?",
+    "anchor": "밝기 단계",
+    "spec": {
+      "device": "화장대 거울 조명",
+      "room": "침실",
+      "capabilities": [
+        {"id": "front", "label": "앞면 조명", "type": "boolean", "value": true},
+        {"id": "grade", "label": "밝기 단계", "type": "enum", "value": "보통", "options": ["은은하게", "보통", "환하게"]},
+        {"id": "edge", "label": "테두리 불빛", "type": "boolean", "value": false},
+        {"id": "heater", "label": "김 서림 방지", "type": "boolean", "value": true},
+        {"id": "tone", "label": "피부를 비추는 빛", "type": "enum", "value": "자연광", "options": ["따뜻한 빛", "자연광", "차가운 빛"]},
+        {"id": "heaterTime", "label": "김 서림 방지 시간", "type": "enum", "value": "15분", "options": ["10분", "15분", "30분"]},
+        {"id": "touch", "label": "터치 확인음", "type": "boolean", "value": false},
+        {"id": "save", "label": "마지막 밝기 단계 기억", "type": "boolean", "value": true}
+      ]
+    },
+    "remove": ["tone", "heaterTime", "touch", "save"]
+  }
+]

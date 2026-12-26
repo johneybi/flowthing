@@ -1752,6 +1752,17 @@
   background: var(--sys-color-text-secondary);
   color: white;
 }
+.chips[data-options="6"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@container (max-width: 306px) {
+  .chips[data-options="3"] .choice { padding-inline: 8px; }
+  .chips[data-options="4"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .ambient {
   display: grid;
   max-width: 100%;
@@ -2066,6 +2077,50 @@
 .task:is([data-placement="independent-limit"],[data-placement="threshold-context"]) .precision .number {
   font-size: 22px;
 }
+.panel[data-circuit="true"] .shared {
+  background: none;
+  padding: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.panel[data-circuit="true"] .task[data-pattern="level"] > .stack .exact {
+  padding-inline: 0;
+  background: none;
+}
+.zoneDetails {
+  display: grid;
+  gap: var(--label-gap);
+  margin-top: calc(var(--section-gap) - 16px);
+  font-size: 16px;
+}
+.zoneDetails .tasks { gap: 0; }
+.zoneDetails .colors {
+  container-type: inline-size;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.zoneDetails .colorTrack[data-tabs="false"] .exact {
+  background: none;
+  padding-inline: 0;
+}
+.zoneDetails .colorTrack .number { font-size: 20px; }
+.zoneDetails .colorTrack[data-tabs="false"] > .row { justify-content: start; }
+.zoneDetails[data-circuit="true"] .colorTrack[data-tabs="false"] {
+  grid-template-columns: minmax(100px,35%) minmax(0,1fr);
+  align-items: center;
+  gap: 16px;
+}
+.zoneDetails[data-circuit="true"] .colorTrack > :nth-child(n+3) { grid-column: 1/-1; }
+.zoneDetails .task + .task { padding-top: 0; }
+.zoneDetails .task[data-list="readings"] .metric {
+  min-height: var(--row-height);
+  padding: 0;
+  align-content: center;
+  align-items: center;
+  justify-content: space-between;
+}
+.zoneDetails .task[data-list="readings"] .metric .number { font-size: 18px; }
+.zoneDetails .task[data-list="settings"] .row > span { color: var(--ink); }
 .comparison[data-threshold="true"] {
   gap: 12px;
   justify-items: stretch;

@@ -1,3 +1,4 @@
+import { composeFrame, layoutFrame } from './screenFrame.js';
 import { measureRegions } from './regionLayout.js';
 import { placeIndependentLimit, refineFocus } from './presentationContext.js';
 import { thermalMode } from './capabilityRelations.js';
@@ -7,12 +8,17 @@ import { runReadings, stateRoles } from './taskFacts.js';
 
 // Representation is derived from trusted capabilities, never from a saved layout.
 // Preserve non-uniform end points and continuous quantities as ranges.
-function controlFor(cap, purpose, task) {
+function controlFor(cap, purpose, task, width) {
   if (cap.pattern === 'Info' || cap.readOnly) return 'reading';
   if (cap.pattern === 'Binary') return 'switch';
   if (cap.pattern === 'Action') return 'command';
   if (cap.pattern === 'State') {
-    return cap.options.length > 6 || cap.options.some(o => String(o.label ?? o.value ?? o).length > 9)
+    const labels = cap.options.map(o => String(o.label ?? o.value ?? o));
+    const lengths = labels.map(label=>Array.from(label).reduce((n,ch)=>n+(/[\u3000-\uD7AF]/.test(ch) ? 14 : 8),0));
+    const row = labels.length > 4 ? 3 : labels.length;
+    const oversized = Math.max(...lengths) + 20 > (width - 8*(row-1))/row;
+    return labels.length > 6 || labels.some(l=>l.length > 9) || (oversized && row===3 &&
+      lengths.slice(0,row).reduce((sum,n)=>sum+n+20,16)>width)
       ? 'list' : 'choices';
   }
   const steps = cap.step > 0 ? Number(((cap.max - cap.min) / cap.step).toPrecision(12)) : Infinity;
@@ -163,7 +169,7 @@ function placeObservationControls(tasks, byId) {
   }
 }
 
-function describe(group) {
+function describe(group, width) {
   const byId = new Map(group.capabilities.map(c => [c.id, c]));
   const switches = group.capabilities.filter(c => c.role === 'power');
   const power = switches.length === 1 && (switches[0].pattern === 'Binary' ||
@@ -178,7 +184,7 @@ function describe(group) {
     const { caps, process, correction, importance } = taskProfile(projected, byId);
     const purposes = caps.map(cap => {
       const purpose = purposeOf(cap);
-      const control = controlFor(cap, purpose, task);
+      const control = controlFor(cap, purpose, task, width);
       const exact = control === 'range' && cap.step > 0 &&
         ((cap.max-cap.min)/cap.step > 100 || cap.step > 1 && (cap.max-cap.min)/cap.step > 30);
       return { id:cap.id, purpose, control, ...(exact && {exact:true}) };
@@ -283,7 +289,7 @@ function fitsPair(tasks, byId) {
   });
 }
 
-function planZone(zone, group, repeated, multiple) {
+function planZone(zone, group, repeated, multiple, frame) {
   const byId = new Map(group.capabilities.map(c => [c.id,c]));
   const peers = fitsPair(zone.tasks, byId);
   const mixed = zone.tasks.filter(t => t.priority === 'primary').length > 1;
@@ -296,67 +302,104 @@ function planZone(zone, group, repeated, multiple) {
     if (task.pattern === 'level') return zone.parallelLevel === true;
     return task.pattern === 'metrics' && multiple && zone.repeatedReadings;
   };
-  const regions = measureRegions(zone, group);
+  const regions = measureRegions({ ...zone, tasks:zone.tasks.map(t=>({...t,compact:dense(t,false)})) }, group);
   const canFold = regions.some(r => r.collapsible);
+  const hasDetails = regions.some(r => r.trailing);
   const index = new Map(zone.tasks.map((t,i) => [t.primaryId,i]));
   const choices = [];
+  const channels = zone.parallelLevel && regions.some(r => r.tasks.some(t =>
+    t.pattern === 'level' && t.colors?.some(c => c.role !== 'colorMode')));
+  const opening = (multiple && (group.label || zone.powerId) ? 82 : 0) +
+    (byId.get(zone.powerId)?.value === false ? 40 : 0);
+  const insets = zone.parallelLevel ? 32 : 2*frame.pad;
   for (const compact of [false,true]) {
     for (const paired of peers ? [true,false] : [false]) {
       for (const fold of canFold ? [false,true] : [false]) {
-        const heights = regions.map(r => {
-          if (fold && r.collapsible) return 54;
-          if (r.expandable) return 56 * r.count;
-          if (r.kind === 'axes') return 104;
-          if (r.kind === 'controls' && r.tasks.every(t=>t.items[0]?.pattern === 'Binary')) return 56 * r.count;
-          if (['history','maintenance'].includes(r.kind)) return r.count * 40;
-          return r.tasks.reduce((sum,t) => {
-            const pairedMember = paired && index.get(t.primaryId) < 2;
-            if (pairedMember && index.get(t.primaryId) === 1) return sum;
-            const projected = { ...t, ids:t.items.map(c=>c.id), purposes:t.purposes.filter(p => t.items.some(c=>c.id===p.id)) };
-            const colorHeight = t.colors?.length ? 112 : 0;
-            return sum + measureTask(projected, byId, dense(t, compact), pairedMember, mixed) + colorHeight;
-          },0);
-        });
-        const gap = compact ? 16 : 24;
-        const row = zone.columns || (multiple && zone.powerId && zone.tasks.length === 1 &&
-          zone.tasks[0].pattern === 'metrics' && zone.tasks[0].ids.length === 1);
-        let height = row ? 80 : multiple && zone.repeatedReadings ? 86 :
-          40 + (multiple && (group.label || zone.powerId) ? 75 : 0);
-        let firstBottom, primaryBottom;
-        for (const [i, h] of heights.entries()) {
-          if (!h || row) continue;
-          height += (firstBottom ? gap : 0) + (multiple && zone.repeatedReadings ? 61 : h);
-          firstBottom ??= height;
-          if (regions[i].tasks.some(t=>t.priority === 'primary')) primaryBottom = height;
+        for (const compactChannels of channels ? [false,true] : [false]) {
+          measure(compact, paired, fold, compactChannels, false);
+          if (hasDetails && !compactChannels) measure(compact, paired, fold, false, true);
         }
-
-        // Budget for the device title and outer margins, once per screen.
-        const primaryEnd = (primaryBottom ?? firstBottom ?? height) + 114;
-        const penalties = {
-          visibility: Math.max(0, Math.ceil((primaryEnd - 760) / 30)),
-          scrolling: Math.max(0, Math.ceil((height + 114 - 760) / 55)),
-          comparison: parallel && !compact ? 20 : 0,
-          repetition: peers && !paired ? 5 : 0,
-          density: compact && !parallel && !(multiple && zone.repeatedReadings) ? 2 : 0,
-          scan: !compact && multiple && (zone.repeatedReadings || zone.parallelProcess ||
-            zone.tasks.some(t=>['position','level'].includes(t.pattern))) ? 3 : 0,
-          disclosure: fold ? 2 : 0,
-        };
-        choices.push({ compact, paired, fold, estimate:height, primaryEnd, penalties,
-          cost:Object.values(penalties).reduce((a,b)=>a+b,0) });
       }
     }
   }
-  const best = choices.reduce((a,b) => b.cost < a.cost ? b : a);
-  const { compact, paired, fold, estimate } = best;
-  const tasks = zone.tasks.map(t => ({ ...t, compact:dense(t, compact) }));
-  return { ...zone, tasks, compact, paired, fold, estimate,
-    reason: parallel ? 'compare-zones' : paired ? 'independent-levels' : compact ? 'density' : 'focus',
-    candidates:choices.map(candidate => ({ ...candidate, rejected:candidate !== best })) };
+  function measure(compact, paired, fold, compactChannels, separateDetails) {
+    let height = opening, primaryEnd = opening, core = opening;
+    let details = 0;
+    for (const [i,r] of regions.entries()) {
+      const main = r.tasks.some(t => t.priority === 'primary' || t.reason === 'attention');
+      let body = 0, color = 0;
+      if (fold && r.collapsible) body = 54;
+      else if (r.expandable || r.kind === 'controls' && r.tasks.every(t=>t.items[0]?.pattern === 'Binary')) {
+        body = frame.row * r.count;
+      } else if (r.kind === 'axes') body = frame.content <= 325 || r.title?.length > 4 ? 140 : 96;
+      else if (r.secondaryReadings || r.kind === 'observations') body = r.count * 44;
+      else for (const t of r.tasks) {
+        const pair = paired && index.get(t.primaryId) < 2;
+        if (pair && index.get(t.primaryId) === 1) continue;
+        const projected = { ...t, ids:t.items.map(c=>c.id), purposes:t.purposes.filter(p => t.items.some(c=>c.id===p.id)) };
+        if (t.colors?.some(c=>c.role !== 'colorMode')) {
+          color += compactChannels ? 48 : zone.parallelLevel ? 68 : 120;
+          if (!compactChannels && t.colors.some(c=>c.role === 'saturation')) color += 100;
+        }
+        body += zone.parallelLevel && t.pattern === 'level' ? 50 :
+          measureTask(projected, byId, dense(t, compact), pair, mixed);
+        if (t.reason === 'attention' && t.pattern !== 'metrics') body += 44;
+      }
+      if (!body && !color) continue;
+      const gap = i === 0 ? 0 : multiple ? 16 : r.kind === 'mode' ? frame.section : frame.pad;
+      if (separateDetails && zone.parallelLevel && color && main) {
+        details += color + frame.section + 32;
+        color = 0;
+      }
+      if (separateDetails && r.trailing) {
+        details += body + color + (details ? 0 : frame.section+32);
+        continue;
+      }
+      height += gap + body;
+      if (main) {
+        primaryEnd = height;
+        core += (core > opening ? gap : 0) + body;
+      }
+      height += color;
+    }
+    if (zone.columns || multiple && zone.powerId && zone.tasks.length === 1 &&
+        zone.tasks[0].pattern === 'metrics' && zone.tasks[0].ids.length === 1) {
+      height = core = primaryEnd = 80;
+    } else {
+      height += insets;
+      core += insets;
+      primaryEnd += insets/2;
+    }
+    const penalties = {
+      scrolling:Math.ceil(Math.max(0,height + 96 - frame.height)/55),
+      comparison: parallel && !compact ? 20 : 0,
+      repetition: peers && !paired ? 5 : 0,
+      density: compact && !parallel && !(multiple && zone.repeatedReadings) ? 2 : 0,
+      scan: !compact && multiple && (zone.repeatedReadings || zone.parallelProcess ||
+        zone.tasks.some(t=>['position','level'].includes(t.pattern))) ? 3 : 0,
+      disclosure:(fold ? 2 : 0) + (compactChannels ? 1 : 0) + (separateDetails ? 1 : 0),
+    };
+    choices.push({ compact, paired, fold, compactChannels, separateDetails, details, estimate:height, primaryEnd, core, penalties,
+      detailsEligible:hasDetails, channelsEligible:!!channels,
+      cost:Object.values(penalties).reduce((a,b)=>a+b,0) });
+  }
+  function select(best) {
+    const { compact, paired, fold, estimate, compactChannels } = best;
+    const tasks = zone.tasks.map(t => ({ ...t, compact:dense(t, compact) }));
+    return { ...zone, tasks, compact, paired, fold, compactChannels, separateDetails:best.separateDetails, estimate,
+      reason:compactChannels ? 'channel-summary' : parallel ? 'compare-zones' :
+        paired ? 'independent-levels' : compact ? 'density' : 'focus',
+      candidates:choices.map(candidate => ({ ...candidate, rejected:candidate !== best })) };
+  }
+  return { zone, group, choices, select, core:Math.min(...choices.map(c=>c.core)) };
 }
 
-export function planScreen(groups) {
-  const zones = groups.map(describe);
+export function planScreen(groups, {width, height, spec} = {}) {
+  const frame = layoutFrame(width,height,groups.length);
+  const zones = groups.map(group => {
+    const inCard = groups.length > 1 || group.label;
+    return describe(group, inCard ? frame.content - 2*frame.pad : frame.content);
+  });
   const levels = zones.filter((zone, i) => zone.tasks.some(t => t.pattern === 'level' && t.priority === 'primary' &&
     groups[i].capabilities.some(c => c.id === t.primaryId && c.role === 'brightness')));
   if (levels.length > 1) for (const zone of levels) zone.parallelLevel = true;
@@ -385,11 +428,15 @@ export function planScreen(groups) {
     }
   }
   const repeated = zones.flatMap(z => z.tasks).filter(t => t.pattern === 'compare').length > 1;
-  const decisions = zones.map((zone,i) => planZone(zone, groups[i], repeated, groups.length > 1));
-  const estimatedHeight = decisions.reduce((h,z) => h + z.estimate, 114 + (groups.length-1)*16);
-  return { zones:decisions, estimatedHeight, repeated,
-    alternatives: [
-      { variant: 'expanded', rejected: decisions.some(z => z.compact), reason: repeated ? 'repeated-scale' : 'estimated-height' },
-      { variant: 'compact', rejected: !decisions.some(z => z.compact), reason: 'comparison-or-density' },
-    ] };
+  if (zones.length > 1 && groups.every(g=>g.label) && zones.every(z =>
+    z.tasks[0]?.priority === 'primary' && ['compare','level'].includes(z.tasks[0].pattern) &&
+    z.tasks[0].pattern === zones[0].tasks[0].pattern && !z.tasks.some(t=>t.reason==='attention'))) {
+    for (const z of zones) z.repeatedControl = true;
+  }
+  const entries = zones.map((z,i) => planZone(z, groups[i], repeated, groups.length > 1,frame));
+  const header = frame.pad + 72 + (zones.length === 1 && zones[0].powerId ? 93 + frame.pad : 0)
+    + (spec?.isOnline === false ? 60 : 0) + ((spec?.device?.length ?? 0) > frame.width/20 ? 26 : 0);
+  const {choices, ...projection} = composeFrame(entries,frame,header);
+  return { zones:entries.map(entry=>entry.select(choices.get(entry.zone.id))), repeated, frame,
+    ...projection };
 }

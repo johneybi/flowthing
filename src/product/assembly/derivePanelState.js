@@ -10,8 +10,21 @@ export function derivePanelState({ spec, groups, screen = planScreen(groups), va
   disabledReason, feedback, staleIds = [], observedAt = {} }) {
   const offline = spec.isOnline === false;
   const stale = new Set(staleIds);
-  const sections = groups.map((group, index) => {
-    const zone = screen.zones[index];
+  const source = new Map(groups.map(group=>[group.id,group]));
+  const zones = new Map(screen.zones.map(zone=>[zone.id,zone]));
+  const order = screen.displayOrder ?? screen.zones.map(zone=>zone.id);
+  if (source.size !== groups.length || zones.size !== groups.length || screen.zones.length !== groups.length ||
+      order.length !== groups.length || new Set(order).size !== groups.length) throw Error('중복 또는 누락된 구역입니다.');
+  const sections = order.map(id => {
+    const group = source.get(id), zone = zones.get(id);
+    if (!group || !zone) throw Error('구역을 확인할 수 없습니다.');
+    const owned = new Set(group.capabilities.map(c=>c.id));
+    if (zone.powerId != null && !owned.delete(zone.powerId)) throw Error('구역의 전원을 확인할 수 없습니다.');
+    for (const task of zone.tasks) {
+      if (!task.ids.includes(task.primaryId) || (task.observationId && !task.ids.includes(task.observationId)) ||
+          task.ids.some(key=>!owned.delete(key))) throw Error('구역에 속하지 않거나 중복된 기능입니다.');
+    }
+    if (owned.size) throw Error('누락된 기능입니다.');
     const label = cleanLocation(group.label);
     const powerCap = group.capabilities.find(c => c.id === zone.powerId);
     const powerOff = group.capabilities.some(c => c.role === 'power' && values[c.id] === false);
@@ -75,7 +88,7 @@ export function derivePanelState({ spec, groups, screen = planScreen(groups), va
     }
     for (const [message, affected] of notices) {
       if (powerOff && !off && affected.every(cap => cap.off)) continue;
-      if (affected.length < 2 && !off) continue;
+      if (affected.length < 2 && (!off || zone.parallelLevel)) continue;
       if (affected.every(c => c.pattern === 'Action') && !off) continue;
       for (const cap of affected) cap.sharedReason = true;
       shared.push(message);
@@ -89,10 +102,5 @@ export function derivePanelState({ spec, groups, screen = planScreen(groups), va
     return { ...zone, label, power, off, shared, tasks, items, inline, groupedSignal,
       alarmActive };
   });
-  // Keep independent zone identities stable while leading with a confirmed
-  // process or fault, even when a secondary endpoint was discovered first.
-  const urgency = zone => zone.tasks.some(t => t.reason === 'attention') ? 3
-    : zone.tasks.some(t => t.reason === 'process') ? 2 : zone.columns ? 1 : 0;
-  sections.sort((a,b) => urgency(b) - urgency(a));
   return { sections, room:cleanLocation(spec.room), offline };
 }
