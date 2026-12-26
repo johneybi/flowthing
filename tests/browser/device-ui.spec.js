@@ -37,6 +37,8 @@ test('the light and speaker render different controls with the same level cluste
   await page.screenshot({ path: info.outputPath('light.png') });
   await openSpec(page, 'speaker');
   await expect(button(page, '이전 곡')).toBeDisabled();
+  await expect(button(page, '일시 정지').locator('svg')).toBeVisible();
+  await expect(button(page, '일시 정지')).toHaveText('');
   await expect(page.getByRole('slider', { name: '음량' })).toHaveValue('50');
   await page.screenshot({ path: info.outputPath('speaker.png') });
   await button(page, '일시 정지').click();
@@ -60,6 +62,8 @@ test('the freezer and washer have independent, state-aware controls', async ({ p
   await expect(page.getByRole('alert')).toHaveCount(0);
   await button(page, '시작').click();
   await expect(button(page, '일시 정지')).toBeEnabled();
+  await expect(button(page, '일시 정지')).toHaveText('일시 정지');
+  await expect(button(page, '일시 정지').locator('svg')).toHaveCount(0);
   await expect(button(page, '시작')).toHaveCount(0);
   await button(page, '일시 정지').click();
   await button(page, '재개').click();

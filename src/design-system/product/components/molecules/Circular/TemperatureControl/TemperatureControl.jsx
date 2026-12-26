@@ -41,7 +41,15 @@ export default function TemperatureControl({
   const target = validRange && hasTarget ? position(targetTemp) : null;
   const current = validRange && Number.isFinite(currentTemp) ? position(currentTemp) : null;
   const compare = current !== null && target !== null;
-  const text = hasTarget ? `${targetTemp}${unit}` : '—';
+  // Reserve the widest reachable number, including a possible sign and
+  // fractional part. The controls must not jump as a digit appears.
+  const digits = Math.max(...[min, max, step, targetTemp].filter(Number.isFinite)
+    .map(n => String(n).split('.')[1]?.length ?? 0));
+  const integer = Math.max(...[min, max, targetTemp].filter(Number.isFinite)
+    .map(n => String(Math.trunc(Math.abs(n))).length));
+  const width = integer + (min < 0 ? 1 : 0) + (digits ? digits + 0.5 : 0);
+  const layout = width > 4 || unit.length > 2 || label?.length > 9 ? 'stack'
+    : width > 2 ? 'fraction' : 'short';
 
   const range = stepRange(min, max, step);
   function adjust(increase) {
@@ -88,11 +96,11 @@ export default function TemperatureControl({
         )}
       </div>
 
-      <div className={styles.controls}>
+      <div className={styles.controls} data-layout={layout}>
         {adjust(false)}
-        <div className={styles.readout} id={id} aria-live="polite" aria-atomic="true"
-          style={{ '--characters': text.length }}>
-          <Readout value={text} valueAs="strong" unit="" label={label} />
+        <div className={styles.readout} id={id} aria-live="polite" aria-atomic="true">
+          <Readout value={hasTarget ? String(targetTemp) : '—'} valueAs="strong"
+            unit={hasTarget && unit ? <small>{unit}</small> : ''} label={label} />
         </div>
         {adjust(true)}
       </div>

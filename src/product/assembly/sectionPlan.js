@@ -1,6 +1,6 @@
-import { isSupply, purposeOf } from './purpose.js';
+import { isSupply, purposeOf, words } from './purpose.js';
 
-function sameScope(a, b) {
+export function sameScope(a, b) {
   return a.groupId === b.groupId && a.subject === b.subject &&
     (a.source?.endpointId ?? a.endpointId) === (b.source?.endpointId ?? b.endpointId);
 }
@@ -8,12 +8,12 @@ function sameScope(a, b) {
 function category(cap) {
   const purpose = purposeOf(cap);
   if (cap.pattern === 'Action') return 'standalone';
+  if (cap.pattern === 'State' && !cap.readOnly) return 'mode';
   if (purpose === 'history') return 'history';
   if (purpose === 'maintenance' || isSupply(cap)) return 'maintenance';
   if (cap.pattern === 'Info') return purpose === 'instant' ? 'observations' : 'standalone';
   if (cap.readOnly) return 'standalone';
   if (purpose === 'timer') return 'schedule';
-  if (cap.pattern === 'State' && purpose === 'mode') return 'mode';
   if (['Binary', 'State'].includes(cap.pattern) || purpose === 'auxiliary') return 'controls';
   return 'standalone';
 }
@@ -67,7 +67,10 @@ function controlSections(rows, candidates) {
     singles.delete(vertical.task);
     sections.push({ ...section('axes', [task, vertical.task]), title });
   }
-  if (singles.size) sections.push(section('controls', [...singles]));
+  if (singles.size) {
+    const rank = t => t.purposes[0].purpose === 'mode' ? 0 : t.support ? 2 : 1;
+    sections.push(section('controls', [...singles].sort((a,b)=>rank(a)-rank(b))));
+  }
   return sections;
 }
 
@@ -81,7 +84,7 @@ function section(kind, tasks) {
   return { kind, tasks, reason:reasons[kind] };
 }
 
-function secondaryRows(rows, candidates, prioritize) {
+function secondaryRows(rows, candidates, anchor, tasks) {
   const sections = [];
   for (const [kind, members] of rows) {
     if (kind === 'mode') {
@@ -92,11 +95,66 @@ function secondaryRows(rows, candidates, prioritize) {
       sections.push(section(kind, members));
     }
   }
-  if (prioritize) {
-    const order = ['mode','axes','controls','schedule','observations','history','maintenance'];
+  if (anchor) {
+    const operation = ['operation','compare'].includes(anchor.pattern) ||
+      anchor.purposes.some(p => p.purpose === 'adjustment' && anchor.pattern === 'settings');
+    const order = operation
+      ? ['observations','mode','axes','schedule','controls','history','maintenance']
+      : ['mode','axes','controls','schedule','observations','history','maintenance'];
     sections.sort((a,b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   }
-  return sections;
+  return adjacentDurations(sections,tasks);
+}
+
+// A shared multi-word action can have one leading qualifier on the
+// switch or an explicit automation modifier. Keep the complete action,
+// including any location or channel named by the duration.
+function describesDuration(title, action) {
+  if (!title || negative.test(title) || negative.test(action)) return false;
+  if (title === action) return true;
+  const parts = action.split(' ');
+  const terms = title.split(' ');
+  if (parts.length < 2 || terms.length !== parts.length + 1) return false;
+  if (title.endsWith(' ' + action)) return true;
+  return terms.filter(t => !/^(자동|auto|automatic)$/.test(t)).join(' ') === action;
+}
+
+// Place a duration next to its unique on/off counterpart. Each remains
+// independently operable, even when the switch is off.
+function adjacentDurations(sections,tasks) {
+  const switches = sections.find(r=>r.kind === 'controls')?.tasks;
+  if (!switches || switches.some(t=>t.items[0].pattern !== 'Binary')) return sections;
+  const pairs = new Map();
+  const label = c => c.label && c.label !== c.id ? words(c.label) : '';
+  for (const region of sections) {
+    if (!['schedule','mode'].includes(region.kind) || region.tasks.length !== 1) continue;
+    const duration = region.tasks[0].items[0];
+    const match = label(duration).match(/^(.{3,}) (?:시간|간격|duration|interval)$/);
+    if (!match) continue;
+    // A matching switch in a different section makes this ambiguous too.
+    const owners = tasks.filter(t=>t.items[0].pattern === 'Binary' && sameScope(duration,t.items[0]) &&
+      describesDuration(label(t.items[0]),match[1]));
+    if (owners.length === 1 && switches.includes(owners[0])) {
+      pairs.set(owners[0],pairs.has(owners[0]) ? null : region);
+    }
+  }
+  const moved = new Set([...pairs.values()].filter(Boolean));
+  if (!moved.size) return sections;
+  return sections.flatMap(region=>{
+    if (moved.has(region)) return [];
+    if (region.kind !== 'controls') return [region];
+    const result = [];
+    let pending = [];
+    for (const task of switches) {
+      pending.push(task);
+      if (pairs.get(task)) {
+        result.push(section('controls',pending),{...pairs.get(task),reason:'related-duration'});
+        pending = [];
+      }
+    }
+    if (pending.length) result.push(section('controls',pending));
+    return result;
+  });
 }
 
 // Only reorder a contiguous run of secondary rows. A placement depends on the
@@ -136,7 +194,7 @@ export function planSections(group, tasks) {
     }
     const prioritize = uniquePrimary && start > primary &&
       tasks[primary].items.every(c => sameScope(c, tasks[start].items[0]));
-    result.push(...secondaryRows(rows, candidates, prioritize));
+    result.push(...secondaryRows(rows, candidates, prioritize && tasks[primary], tasks));
   }
   // Verify the post-lightPresentation partition by reference. IDs can still
   // describe the original pre-merge task, especially for color channels.

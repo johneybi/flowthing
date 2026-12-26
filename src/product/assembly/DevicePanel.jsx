@@ -1,8 +1,7 @@
 import { useId, useRef } from 'react';
 import {
-  AlertTriangle, Bell, ChevronDown, DoorClosed, Droplet, Gauge, Minus, Pause, Play,
-  Plus, RotateCcw, SkipBack, SkipForward, Square, Sun, Wind, PersonStanding, Waves,
-  Pencil, Thermometer, ArrowLeftRight, ArrowUpDown, WifiOff, ChevronsLeftRight, ChevronsRightLeft, Zap,
+  AlertTriangle, Bell, ChevronDown, Minus, Pause, Play, Plus, SkipBack, SkipForward, Square,
+  Pencil, WifiOff,
 } from 'lucide-react';
 import { SystemShut } from 'iconoir-react';
 import Button from '../../design-system/product/components/atoms/Button/Button.jsx';
@@ -13,20 +12,22 @@ import ProductReadout from '../../design-system/product/components/molecules/Dis
 import TemperatureControl from '../../design-system/product/components/molecules/Circular/TemperatureControl/TemperatureControl.jsx';
 import ProductScope from '../../design-system/product/ProductScope.jsx';
 import { outsideRange, stateRoles } from './taskFacts.js';
-import { runField } from './purpose.js';
+import { isThreshold, runField } from './purpose.js';
 import { arrange, comparisonFor, dialTarget, hasRange, canSlide, canStep } from './productPresentation.js';
 import { colorLevels } from './lightPresentation.js';
 import createLightControls from './LightControls.jsx';
-import { planReadingComparison } from './readingComparison.js';
-import ReadingComparison from './ReadingComparison.jsx';
+import { bindReadingColumns, planReadingComparison } from './readingComparison.js';
+import ReadingComparison, { ReadingColumns } from './ReadingComparison.jsx';
 import { derivePanelState } from './derivePanelState.js';
+import { usePanelPlan } from './usePanelPlan.js';
 import { clampValue, keyboardValue } from '../../design-system/product/utils/range.js';
 import styles from './DevicePanel.module.css';
 
-const actionIcons = new Map([
+// Transport symbols are unambiguous within a player. Appliance actions
+// retain their full labels, even when they share the same command names.
+const transportIcons = new Map([
   ['play', Play], ['pause', Pause], ['stop', Square], ['next', SkipForward],
-  ['previous', SkipBack], ['open', ChevronsLeftRight], ['close', ChevronsRightLeft],
-  ['start', Play], ['resume', Play], ['reset', RotateCcw],
+  ['previous', SkipBack],
 ]);
 const number = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 10 });
 
@@ -109,7 +110,7 @@ function EditableValue({ cap, children }) {
   return <>
     <button type="button" className={styles.exact} aria-haspopup="dialog" disabled={!!cap.reason}
       aria-label={cap.accessibleName+' 직접 입력'} aria-description={display(cap)} onClick={open}>
-      {children}<Pencil size={15} aria-hidden="true"/>
+      {children}{!cap.reason && <Pencil size={15} aria-hidden="true"/>}
     </button>
     {!cap.reason && <dialog className={styles.editor} ref={dialog} aria-labelledby={title}>
       <form onSubmit={apply}>
@@ -159,16 +160,10 @@ function Readout({ cap }) {
   );
 }
 
-const metricIcons = {
-  humidity: Droplet, temperature: Thermometer, door: DoorClosed, alarm: Bell,
-  illuminance: Sun, pressure: Gauge, airQuality: Wind, occupancy: PersonStanding, flow: Waves,
-};
-
-function Metric({ cap, showIcon = true }) {
-  const Icon = showIcon && (metricIcons[cap.role] ?? (cap.unit === 'W' ? Zap : null));
+function Metric({ cap }) {
   return (
-    <div className={styles.metric} data-stale={cap.stale} data-alert={cap.role === 'alarm' && cap.value === true}>
-      {Icon && <Icon size={24} aria-hidden="true" />}
+    <div className={styles.metric} data-stale={cap.stale} data-alert={cap.role === 'alarm' && cap.value === true}
+      data-neutral={cap.role === 'other' && !cap.unit && !cap.quantity && typeof cap.value === 'number'}>
       <span>{cap.label}</span>
       <Measurement cap={cap} />
       <Notice cap={cap} />
@@ -192,10 +187,8 @@ function Toggle({ cap, local = false, direction }) {
   const switchProps = { role: 'switch', 'aria-label': cap.accessibleName, 'aria-checked': cap.value,
     disabled: !!cap.reason, onClick: change, type: 'button' };
   if (direction) {
-    const Icon = direction === 'horizontal' ? ArrowLeftRight : ArrowUpDown;
     return <div>
       <button className={styles.axis} {...switchProps}>
-        <Icon size={19} aria-hidden="true" />
         <span>{cap.label}</span>
         <ToggleBtn isOn={cap.value} size="small" />
       </button>
@@ -211,12 +204,11 @@ function Toggle({ cap, local = false, direction }) {
           <span>{status}</span>
           <Button {...switchProps} active={cap.value} aria-pressed={undefined} icon={<SystemShut aria-hidden="true"/>} />
         </div> :
-        <div className={styles.row}>
+        <button className={styles.toggle} {...switchProps}>
           <span>{cap.label}</span>
-          <button className={styles.toggle} {...switchProps}>
-            {display(cap)}<ToggleBtn isOn={cap.value} size="small" />
-          </button>
-        </div>}
+          {cap.choices.length > 0 && <small>{display(cap)}</small>}
+          <ToggleBtn isOn={cap.value} size="small" />
+        </button>}
       <Notice cap={cap} />
     </div>
   );
@@ -237,7 +229,7 @@ function Choices({ cap }) {
           <option value={-1} disabled>선택하세요</option>
           {cap.choices.map(({ label }, i) => <option key={i} value={i}>{label}</option>)}
         </select>
-      </div> : <div className={styles.chips}>
+      </div> : <div className={styles.chips} data-options={cap.choices.length}>
         {cap.choices.map(({ label, value }) => (
           <Chip key={typeof value + String(value)} variant="translucent" className={styles.choice}
             label={label} active={value === cap.value} disabled={!!cap.reason} onClick={() => cap.change(value)} />
@@ -397,6 +389,13 @@ function ProcessStatus({ state, focus, program }) {
 function Setting({ cap, main = false }) {
   if (cap.readOnly || cap.pattern === 'Info') {
     const setpoint = ['coolTarget','heatTarget','temperatureTarget','humidityTarget','fridgeTarget'].includes(cap.role);
+    if (cap.pattern === 'Info' && ['mode','fanMode','program'].includes(cap.role)) {
+      return <div className={styles.row}>
+        <span className={styles.levelName}>{cap.label} <small>조회 전용</small></span>
+        <strong>{display(cap)}</strong>
+        <Notice cap={cap} />
+      </div>;
+    }
     return setpoint ? <div className={styles.passiveTarget}>
       <Readout cap={cap} /><small>조회 전용</small>
     </div> : <Readout cap={cap} />;
@@ -477,7 +476,15 @@ function Observation({ cap, compact }) {
   );
 }
 
-function Climate({ target, current, mode }) {
+function Ambient({ cap }) {
+  return <div className={styles.ambient}>
+    <Measurement cap={cap} />
+    <span>{cap.label}</span>
+    <Notice cap={cap} />
+  </div>;
+}
+
+function Climate({ target, current, mode, aside }) {
   const heating = target.role === 'heatTarget';
   const present = current && !current.stale && !current.off && Number.isFinite(current.value);
   const linked = mode && !mode.stale && !mode.off;
@@ -490,6 +497,7 @@ function Climate({ target, current, mode }) {
         <Notice cap={current} />
       </div>}
       {linked && <span className={styles.modeBadge}>{display(mode)} 모드</span>}
+      {aside}
     </div>
     <TemperatureControl targetTemp={target.value} currentTemp={present ? current.value : null}
       min={target.min} max={target.max} step={target.step} onChange={target.change}
@@ -505,22 +513,24 @@ function Climate({ target, current, mode }) {
   </div>;
 }
 
-function Comparison({ target, current, mode, dense }) {
+function Comparison({ target, current, mode, dense, aside }) {
   const climate = ['heatTarget', 'coolTarget'].includes(target.role);
   const fine = canStep(target);
-  if (!dense && dialTarget(target)) return <Climate target={target} current={current} mode={mode} />;
+  if (!dense && dialTarget(target)) return <Climate target={target} current={current} mode={mode} aside={aside} />;
   const steps = fine ? (target.max - target.min) / target.step : Infinity;
   const slide = canSlide(target) && (!fine || (!climate && target.role !== 'fridgeTarget' && steps > 30));
   const compact = !current?.stale && (climate || target.role === 'fridgeTarget') && current?.label === '현재 온도';
+  const sampleFirst = dense || isThreshold(target);
   const readout = <div className={styles.center}>
     <span>{target.off ? '저장된 ' : ''}{target.label}</span>
     <Measurement cap={target} />
   </div>;
   return (
-    <div className={styles.comparison} data-compact={dense}>
-      {dense && current && <Observation cap={current} compact={compact} />}
+    <div className={styles.comparison} data-compact={dense} data-threshold={isThreshold(target)}>
+      {sampleFirst && current && <Observation cap={current} compact={compact} />}
       {fine ? <Stepper cap={target}>{readout}</Stepper> : readout}
-      {!dense && current && <Observation cap={current} compact={compact} />}
+      {!sampleFirst && current && <Observation cap={current} compact={compact} />}
+      {aside}
       {slide && <Range cap={target} />}
       <Notice cap={target} />
     </div>
@@ -575,10 +585,12 @@ function Commands({ actions, media, playback, state, alarmActive, correcting, st
   const rank = cap => order.includes(cap.action) ? order.indexOf(cap.action) : order.length;
   if (media || cover || state) visible.sort((a, b) => rank(a) - rank(b));
   const lead = visible.filter(cap => ['start', 'pause', 'resume'].includes(cap.action));
+  const transport = media && visible.every(cap => transportIcons.has(cap.action)) &&
+    new Set(visible.map(cap => cap.action)).size === visible.length;
   return (
     <div className={styles.commands} data-media={media} data-process={!!state} data-count={visible.length}>
       {visible.map(cap => {
-        const Icon = actionIcons.get(cap.action);
+        const Icon = transport && transportIcons.get(cap.action);
         const primary = media && ['play', 'pause'].includes(cap.action);
         return (
           <button type="button" key={swap && primary ? 'transport'
@@ -586,8 +598,7 @@ function Commands({ actions, media, playback, state, alarmActive, correcting, st
             className={styles.command} data-action={cap.action} disabled={!!cap.reason}
             aria-label={cap.accessibleName} aria-description={cap.reason || undefined}
             title={cap.reason || cap.label} onClick={cap.run}>
-            {Icon && <span><Icon aria-hidden="true" size={21} /></span>}
-            {cap.label}
+            {Icon ? <span><Icon aria-hidden="true" size={21} /></span> : cap.label}
           </button>
         );
       })}
@@ -600,7 +611,6 @@ function Commands({ actions, media, playback, state, alarmActive, correcting, st
 }
 
 function Headline({ cap, context }) {
-  const Icon = metricIcons[cap.role] ?? (cap.unit === 'W' ? Zap : null);
   const alarm = cap.role === 'alarm' && cap.value === true && !cap.stale;
   const boolean = typeof cap.value === 'boolean';
   const text = display(cap);
@@ -608,8 +618,9 @@ function Headline({ cap, context }) {
     cap.role === 'occupancy' && /^(재실|재실 감지)$/.test(cap.label) ||
     cap.role === 'door' && /^(문 열림|문 상태|개폐 상태)$/.test(cap.label));
   return <div className={styles.headline} data-alert={alarm} data-stale={cap.stale}>
-    {Icon && <Icon size={38} strokeWidth={1.5} aria-hidden="true" />}
-    {!redundant && <span>{cap.label}</span>}
+    {!redundant && <span className={styles.headlineLabel}>
+      {alarm && <Bell size={18} aria-hidden="true" />}{cap.label}
+    </span>}
     <ProductReadout className={styles.result} valueAs="strong" value={text} unit="" />
     <Notice cap={cap} />
     {context.length > 0 && <div className={styles.evidence}>
@@ -641,12 +652,11 @@ function Metrics({ readings, passive, main, task }) {
   const status = readings.length >= 3 && statuses.length === 1 && !multiple ? statuses[0] : null;
   const visible = readings.filter(c => c !== status && !separate.includes(c));
   const prose = visible.some(c => typeof c.value === 'string' && display(c).length > 5);
-  const showIcon = main && !prose;
   return (
     <>
       {status && <div className={styles.statusLine}><Readout cap={status} /></div>}
       <div className={styles.metrics} data-has-status={!!status} data-prose={prose}>
-        {visible.map(cap => <Metric key={cap.id} cap={cap} showIcon={showIcon} />)}
+        {visible.map(cap => <Metric key={cap.id} cap={cap} />)}
       </div>
       {separate.map(c => <div key={c.id} className={styles.unassigned}>
         <Readout cap={c} />
@@ -656,7 +666,7 @@ function Metrics({ readings, passive, main, task }) {
   );
 }
 
-function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit }) {
+function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit, compactChannels, aside, deferColors }) {
   const { pattern, items, primary, observation } = task;
   const unused = new Set(items);
   const take = cap => {
@@ -691,7 +701,7 @@ function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit }) {
         <Setting cap={other} />
       </div>;
     } else {
-      hero = <Comparison target={target} current={current} mode={mode} dense={dense || target.off} />;
+      hero = <Comparison target={target} current={current} mode={mode} dense={dense || target.off} aside={aside} />;
       if (mode?.readOnly && !mode.stale && !mode.off && !dense && !target.off && dialTarget(target)) {
         unused.delete(mode);
       } else if (mode && !mode.readOnly) {
@@ -702,7 +712,7 @@ function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit }) {
   } else if (pattern === 'level' || media) {
     const level = media ? find('volume') : primary;
     const adjustment = level && unused.has(level) &&
-      <Level cap={take(level)} colors={task.colors} compact={dense || mixed || media} paired={paired} />;
+      <Level cap={take(level)} colors={task.colors} compact={dense || mixed || media} paired={paired} aside={aside} />;
     if (playback) {
       hero = <Status cap={playback} />;
       afterTransport = adjustment;
@@ -733,7 +743,8 @@ function TaskBody({ task, alarmActive, main, dense, mixed, paired, circuit }) {
   const commandSlot = commands && <div className={styles.slot} key="commands">{commands}</div>;
   return <>
     {hero}
-    {task.colors && <LightColors colors={task.colors} circuit={circuit} standalone={pattern === 'lightColor'} />}
+    {task.colors && !deferColors && <LightColors colors={task.colors} circuit={circuit} compactChannels={compactChannels}
+      standalone={pattern === 'lightColor'} />}
     {metrics.length > 0 && <Metrics readings={metrics} main={main} task={task} passive={task.placement === 'channel'} />}
     {before ? [commandSlot, ...extras] : [...extras, commandSlot]}
     {afterTransport}
@@ -759,8 +770,9 @@ function TimerSetting({ cap }) {
   </div>;
 }
 
-function GroupBody({ group }) {
-  const { regions, mixed, paired } = arrange(group);
+function GroupBody({ group, details = false }) {
+  const { regions, mixed, paired, detailChannels } = arrange(group);
+  const visible = regions.filter(region=>!!(group.separateDetails && region.trailing) === details);
   function renderRegion(region) {
     const { kind, tasks, disclosure, title, context } = region;
     const key = tasks[0].primaryId;
@@ -783,9 +795,11 @@ function GroupBody({ group }) {
       const main = task.priority === 'primary';
       return <div key={task.primaryId} className={styles.task} data-pattern={task.pattern}
         data-kind={kind} data-list={list} data-secondary-readings={region.secondaryReadings} data-main={main} data-support={task.support} data-context={context}
-        data-placement={task.placement} data-mixed={mixed}>
+        data-placement={task.placement ?? (region.reason === 'related-duration' ? region.reason : undefined)} data-mixed={mixed}>
         {disclosure === 'timer' ? <TimerSetting cap={task.items[0]} /> :
           <TaskBody task={task} alarmActive={group.alarmActive} main={main} circuit={group.parallelLevel}
+            deferColors={detailChannels.includes(task)}
+            compactChannels={group.compactChannels} aside={region.aside && <Ambient cap={region.aside} />}
             dense={task.compact ?? group.compact} mixed={mixed} paired={paired && main} />}
       </div>;
     });
@@ -801,15 +815,19 @@ function GroupBody({ group }) {
   const note = group.shared.map(message =>
     <div key={message} className={styles.shared} role="status">{message}</div>);
   return <>
-    {group.off && note}
-    <div className={styles.tasks} data-layout={group.layout} data-paired={paired}>{regions.map(renderRegion)}</div>
-    {!group.off && note}
+    {!details && group.off && note}
+    {details && detailChannels.map(task=>
+      <LightColors key={task.primaryId} colors={task.colors} circuit />)}
+    <div className={styles.tasks} data-layout={group.layout} data-paired={paired}>{visible.map(renderRegion)}</div>
+    {!details && !group.off && note}
   </>;
 }
 
 export default function DevicePanel(props) {
   const { spec, onChange, onAction } = props;
-  const { sections, offline, room } = derivePanelState(props);
+  const panel = useRef(null);
+  const screen = usePanelPlan(panel,props);
+  const { sections, offline, room } = derivePanelState({ ...props, screen });
   for (const section of sections) {
     for (const cap of [...section.items, section.power].filter(Boolean)) {
       cap.choices = optionsOf(cap);
@@ -822,6 +840,7 @@ export default function DevicePanel(props) {
     }
   }
   const comparison = planReadingComparison(sections);
+  const columns = !comparison && bindReadingColumns(sections);
   const missing = Array.isArray(spec.sources) ? spec.sources.flatMap(source => {
     const entries = Array.isArray(source?.coverage) ? source.coverage.filter(c => c?.status === 'unsupported') : [];
     if (!entries.length) return [];
@@ -832,7 +851,7 @@ export default function DevicePanel(props) {
   const alerts = sections.filter(s => s.alarmActive || s.items.some(c => c.attention && c.value === '오류'));
   return (
     <ProductScope className={styles.scope}>
-      <div className={styles.screen} lang="ko" data-offline={offline}>
+      <div ref={panel} className={styles.screen} lang="ko" data-offline={offline}>
         <div className={styles.header}>
           <div>
             {room && !spec.device.startsWith(room + ' ') && <span>{room}</span>}
@@ -849,7 +868,8 @@ export default function DevicePanel(props) {
             <summary>일부 기능을 이 화면에서 사용할 수 없습니다</summary>
             {missing.map(({label,items},i) => <p key={i}>{label} · {items}</p>)}
           </details>}
-        {comparison ? <ReadingComparison sections={sections} plan={comparison} Measurement={Measurement}
+        {columns ? <ReadingColumns rows={columns} Measurement={Measurement} Notice={Notice} /> :
+          comparison ? <ReadingComparison sections={sections} plan={comparison} Measurement={Measurement}
           Notice={Notice} display={display} /> : <div className={styles.groups}>
           {sections.map(group => {
             const localPower = group.power !== power && group.power;
@@ -879,6 +899,11 @@ export default function DevicePanel(props) {
             );
           })}
         </div>}
+        {!comparison && sections.filter(s=>s.separateDetails).map(group=>
+          <section key={group.id} className={styles.zoneDetails} data-circuit={group.parallelLevel} aria-label={group.label+' 부가 기능'}>
+            <h3>{group.label}</h3>
+            <GroupBody group={group} details />
+          </section>)}
       </div>
     </ProductScope>
   );

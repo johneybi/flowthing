@@ -2,36 +2,48 @@
   gap: var(--label-gap);
 }
 
-.header {
+.card .header {
   align-items: flex-start;
+  gap: 8px 12px;
+}
+
+.aside {
+  display: grid;
+  justify-items: end;
+  align-self: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.aside > * {
+  max-width: 100%;
 }
 
 .header button, .value button {
   max-width: 100%;
 }
 
-.card .header strong {
+.card .header .primary strong {
   font-size: 32px;
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
-.card .header button {
+.card .header .primary button {
   padding-inline: 0;
   background: none;
 }
 
-.card .header small {
+.card .header .primary small {
   font-size: 1em;
 }
 
 .card .axis {
-  gap: var(--label-gap);
+  gap: 8px;
+  justify-items: center;
   font-size: 16px;
   line-height: 20px;
-}
-
-.card .axis :global(.adaptive-slider-container) {
-  height: clamp(208px, 64cqi, 250px);
 }
 
 .name {
@@ -49,17 +61,84 @@
   font-weight: 500;
   line-height: 20px;
 }
-.channels.channels {
-  gap: var(--surface-gap);
+
+.channels.channels, .editor:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
 
-.channels .track {
-  gap: var(--label-gap);
+.channels .track, .channels:has(.disclosure) {
+  gap: 8px;
+}
+
+.context, .summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.context {
+  justify-content: space-between;
+}
+
+.context > strong {
+  margin-inline-start: auto;
+  color: var(--ink);
+}
+
+.disclosure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.disclosure[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.summary {
+  font-variant-numeric: tabular-nums;
+}
+
+.summary > span {
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
 }
 
 .channels .heading {
   min-height: 44px;
   font-size: var(--heading-size);
+  gap: 4px 8px;
 }
 
 .heading .tabs {
@@ -86,12 +165,13 @@
   font-weight: 500;
 }
 
-.value > button {
-  padding-inline: 6px;
+.heading .value > button {
+  padding-inline: 0;
   min-height: 44px;
+  background: none;
 }
 
-.value strong {
+.heading .value strong {
   font-weight: 550;
 }
 
@@ -111,13 +191,16 @@
   gap: 4px 8px;
 }
 
+.channels .track:not(:has(input[type="range"])) > * {
+  grid-column: 1 / -1;
+}
+
 @container (max-width: 300px) {
   .heading .tabs button {
     padding-inline: 10px;
   }
 
   .heading .value button {
-    padding-inline: 4px;
     font-size: 15px;
     gap: 4px;
   }

@@ -14,7 +14,9 @@ export function canStep(cap) {
 }
 
 export function dialTarget(cap) {
-  return ['heatTarget','coolTarget','temperatureTarget','humidityTarget'].includes(cap.role) && canStep(cap);
+  return ['heatTarget','coolTarget','temperatureTarget','humidityTarget'].includes(cap.role) && canStep(cap)
+    && (cap.label?.length ?? 0) <= 18 && (cap.unit?.length ?? 0) <= 4 &&
+    [cap.min,cap.max,cap.value,cap.step].every(n=>String(n).length <= 6);
 }
 
 // A reported system mode can select a target only inside an already validated comparison.
@@ -32,19 +34,25 @@ export function arrange(group) {
   const tasks = regions.flatMap(region => region.tasks);
   const mixed = tasks.filter(t => t.priority === 'primary').length > 1;
   const paired = group.paired && tasks.length >= 2 && tasks.slice(0,2).every(t => canSlide(t.primary));
-  return { tasks, mixed, paired, regions };
+  const detailChannels = group.parallelLevel && group.separateDetails ? tasks.filter(t =>
+    t.pattern === 'level' && t.priority === 'primary' && t.colors?.some(c=>c.role !== 'colorMode')) : [];
+  return { tasks, mixed, paired, regions, detailChannels };
 }
 
 // Explain the initial layout using the same conditions as the renderer.
 // Never deserialize this diagnostic projection as a command or a binding.
 export function describePresentation({ sections }) {
   return sections.map(group => {
-    const { tasks, mixed, paired, regions } = arrange(group);
+    const { tasks, mixed, paired, regions, detailChannels } = arrange(group);
     const regionByTask = new Map(regions.flatMap((r,i) => r.tasks.map(t => [t,i])));
     return {
       zone:group.id,
+      compactChannels:group.compactChannels,
       regions: regions.map(r => ({
         kind:r.kind, reason:r.reason, ids:regionIds(r), disclosure:r.disclosure,
+        ...(group.separateDetails && r.trailing && { placement:'zone-details' }),
+        ...(r.aside && { ambientId:r.aside.id }),
+        ...(r.tasks[0].placement && { proximity:r.tasks[0].placement }),
         writableIds:r.tasks.flatMap(t => [...t.items, ...(t.colors ?? [])]
           .filter(c => !c.readOnly && c.pattern !== 'Info').map(c => c.id)),
         references:r.tasks.flatMap(t => [t.observationId, ...(t.contextIds ?? [])].filter(Boolean)),
@@ -71,6 +79,7 @@ export function describePresentation({ sections }) {
         else if (pattern === 'settings' && primary.pattern === 'State' && !primary.readOnly) component = 'Choices';
         const region = regionByTask.get(task);
         return { component, focus, region, reason, compact, ids:items.map(c => c.id),
+          ...(detailChannels.includes(task) && { colorPlacement:'zone-details' }),
           colors:colors.map(c => ({ id:c.id, component:canSlide(c) ? 'ColorTemperatureSlider' : 'Readout' })),
           disclosure:!!regions[region].disclosure };
       }),

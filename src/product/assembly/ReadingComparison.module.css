@@ -1,6 +1,7 @@
 .comparison {
   grid-column: 1 / -1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--section-gap);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -18,7 +19,6 @@
   align-items: baseline;
   gap: 4px 12px;
   font-size: 16px;
-  padding-block: 0;
 }
 
 .row > strong {
@@ -35,11 +35,20 @@
 
 .surface .row {
   padding-block: 16px;
-  font-size: 18px;
+  font-size: clamp(16px, 4.7cqi, 18px);
 }
 
 .surface .row + .row {
   border-top: 1px solid var(--line);
+}
+
+/* Use the whitespace around the divider for a short history line. */
+.row:has(> .range) {
+  padding-bottom: 8px;
+}
+
+.row:has(> .range) + .row {
+  padding-top: 8px;
 }
 
 .surface .row:last-child {
@@ -47,13 +56,33 @@
 }
 
 .surface .row > strong {
-  font-size: 38px;
+  font-size: clamp(32px, 10cqi, 38px);
   line-height: 1.25;
 }
 
 .row[data-stale="true"] > strong,
 .row[data-offline="true"] > strong {
   color: var(--muted);
+}
+
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: end;
+  gap: 4px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.range > span:first-child {
+  margin-inline-end: auto;
+}
+
+.range b {
+  color: var(--ink);
+  font-weight: 550;
 }
 
 .label {
@@ -64,5 +93,32 @@
 .support {
   display: grid;
   gap: var(--label-gap);
-  padding-inline: var(--inset);
 }
+
+.columns {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.columns :is(th, td) {
+  padding: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.columns th:first-child {
+  width: 28%;
+  text-align: start;
+}
+.columns thead th { font-size: 14px; line-height: 24px; }
+.columns tbody :is(th, td) { padding-block: 16px; }
+.columns tbody tr:last-child > * { padding-bottom: 0; }
+.columns tbody tr + tr { border-top: 1px solid var(--line); }
+.columns tbody th { font-size: 16px; color: var(--ink); }
+.columns td { padding-inline-start: 6px; }
+.surface .columns td > strong {
+  font-size: clamp(20px, 7cqi, 30px);
+  line-height: clamp(40px,12cqi,48px);
+}
+.surface .columns td small { font-size: .66em; }

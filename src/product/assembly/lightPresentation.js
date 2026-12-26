@@ -1,3 +1,42 @@
+import { colorModes } from './matter.js';
+import { outsideRange } from './taskFacts.js';
+
+const [hueMode, , temperatureMode] = colorModes;
+
+function hasReport(cap) {
+  return cap?.value != null && !cap.stale && !cap.offline && !outsideRange(cap, cap.value);
+}
+
+export function currentLightValue(cap) {
+  return hasReport(cap) && !cap.off;
+}
+
+// Reported mode and editor selection have different lifetimes. Only the
+// device report can mark a channel as applied or determine the light tint.
+export function lightChannels(colors) {
+  const mode = colors.find(c => c.role === 'colorMode');
+  const reported = colorModes.includes(mode?.value) ? mode.value : null;
+  const active = currentLightValue(mode) ? reported : null;
+  const white = colors.filter(c => c.role === 'colorTemperature');
+  const rgb = ['hue', 'saturation'].flatMap(role => colors.filter(c => c.role === role));
+  const both = white.length > 0 && rgb.length > 0;
+  const matching = reported === hueMode ? rgb : reported === temperatureMode ? white : [];
+  const controls = [...white, ...rgb];
+
+  function valueLabel(cap) {
+    if (cap.value == null || outsideRange(cap, cap.value)) return null;
+    if (cap.stale || cap.offline) return '마지막 값';
+    if (cap.off || mode?.off || (active && !matching.some(c => c.role === cap.role))) return '저장값';
+    if (both || (mode && !active)) return active ? '적용 중' : '설정값';
+    return null;
+  }
+
+  // A normal single channel is self-explanatory. Keep exceptional reports
+  // even if there is no matching editor (for example a coordinate mode).
+  const needsMode = mode ? !hasReport(mode) || !matching.length || !matching.every(hasReport) : both;
+  return { mode, active, white, rgb, both, controls, needsMode, valueLabel };
+}
+
 // Merge only controls of one light in one zone. Keep the original capabilities
 // and the runtime's individual permissions as the sole dispatch authority.
 const channels = new Set(['colorMode','colorTemperature','hue','saturation']);

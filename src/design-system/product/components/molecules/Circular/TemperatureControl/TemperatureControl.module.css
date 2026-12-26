@@ -27,12 +27,11 @@
 .controls {
   --comp-button-size: clamp(44px, 18cqi, 53px);
   --gap: clamp(4px, calc(20cqi - 44px), 16px);
-  --available: calc(80cqi - 2 * (var(--comp-button-size) + var(--gap)));
   position: absolute;
   inset: 0 10%;
   z-index: 10;
   display: grid;
-  grid-template-columns: auto minmax(0, auto) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   justify-content: center;
   gap: var(--gap);
@@ -59,25 +58,54 @@
 }
 
 .readout > div > strong {
-  font-size: clamp(16px, calc(var(--available) / (var(--characters) * 0.65)), var(--comp-readout-value-size, 42px));
+  font-size: clamp(32px, 14cqi, 42px);
+  font-variant-numeric: tabular-nums;
   max-width: 100%;
 }
 
-@container (width < 220px) {
-  .controls {
-    inset: 15% 12% 20%;
+.readout small { font-size: .58em; vertical-align: .42em; font-weight: 400; }
+@container (min-width: 275px) {
+  .controls[data-layout="short"] { inset-inline: 15%; gap: 6px; }
+}
+.controls[data-layout="short"] small { font-size: .78em; vertical-align: .2em; }
+.controls[data-layout="fraction"] {
+  --gap: 5px;
+  --comp-button-size: 48px;
+}
+.controls[data-layout="fraction"] strong { font-size: clamp(32px, 12.8cqi, 38px); }
+
+.controls[data-layout="stack"] {
+  inset: 16% 20% 21%;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  align-items: end;
+  gap: 10px;
+}
+.controls[data-layout="stack"] .readout {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  max-width: 100%;
+}
+
+@container (width < 280px) {
+  .controls:not([data-layout="short"]) {
+    inset: 16% 18% 21%;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr auto;
     justify-items: center;
     align-items: end;
+    gap: 10px;
   }
-
-  .readout {
-    --available: 58cqi;
+  .controls:not([data-layout="short"]) .readout {
     grid-column: 1 / -1;
     grid-row: 1;
-    max-width: var(--available);
+    max-width: 100%;
   }
+}
+@container (width < 230px) {
+  .controls[data-layout="short"] { --gap: 2px; }
+  .controls[data-layout="short"] small { font-size: .55em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

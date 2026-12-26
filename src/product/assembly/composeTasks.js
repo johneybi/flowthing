@@ -133,7 +133,8 @@ export function taskProfile(task, byId) {
   const signal = reading && caps.some(signalKind);
   const status = caps.some(c => c.role === 'playback' && c.pattern === 'Info') ||
     reading && !signal && caps.some(c => c.role !== 'power' &&
-    (stateRoles.has(c.role) || (c.label !== c.id && /상태$|\bstatus$/i.test(c.label))));
+    (stateRoles.has(c.role) || (c.label !== c.id && /상태$|\bstatus$/i.test(c.label) &&
+      !/연결|통신|접속|\b(connection|connectivity|network)\b/i.test(c.label))));
   const importance = correction ? 7 : process ? 6 : related && editable ? 5 :
     task.pattern === 'operation' ? 4.75 : status ? 4.5 : hero ? 4 : signal ? 3.75 :
     power ? 0 : support ? 1 : reading ? 3 : editable || command ? 2.5 : 2;

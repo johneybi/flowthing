@@ -8,6 +8,7 @@
     border-radius: 67px;
     overflow: hidden;
     background: color-mix(in srgb, var(--light-active) var(--light-level), var(--light-inactive));
+    box-shadow: inset 0 0 0 1px #27323e45, inset 0 3px 9px #20293424;
 }
 
 .adaptive-slider-container > input {
@@ -88,7 +89,7 @@
     height: 100%;
     background: var(--slider-thumb-gradient-matte);
     border: 4px solid var(--slider-thumb-border-color);
-    box-shadow: none;
+    box-shadow: 0 0 0 1px #1d273954, 0 3px 7px #20293433;
     transform: none;
     display: grid;
     place-items: center;
