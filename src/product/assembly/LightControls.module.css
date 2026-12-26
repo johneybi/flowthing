@@ -1,0 +1,124 @@
+.card.card {
+  gap: var(--label-gap);
+}
+
+.header {
+  align-items: flex-start;
+}
+
+.header button, .value button {
+  max-width: 100%;
+}
+
+.card .header strong {
+  font-size: 32px;
+  font-weight: 400;
+}
+
+.card .header button {
+  padding-inline: 0;
+  background: none;
+}
+
+.card .header small {
+  font-size: 1em;
+}
+
+.card .axis {
+  gap: var(--label-gap);
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.card .axis :global(.adaptive-slider-container) {
+  height: clamp(208px, 64cqi, 250px);
+}
+
+.name {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.channelReading {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  text-align: start;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.channels.channels {
+  gap: var(--surface-gap);
+}
+
+.channels .track {
+  gap: var(--label-gap);
+}
+
+.channels .heading {
+  min-height: 44px;
+  font-size: var(--heading-size);
+}
+
+.heading .tabs {
+  gap: var(--choice-gap);
+}
+
+.heading .tabs button {
+  padding-inline: clamp(10px, 3.8cqi, 15px);
+}
+
+.value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.value small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.value > button {
+  padding-inline: 6px;
+  min-height: 44px;
+}
+
+.value strong {
+  font-weight: 550;
+}
+
+/* A saturation track without a confirmed hue has no specific endpoint tint. */
+.channels .track[data-neutral="true"] {
+  --comp-slider-gradient-temperature: linear-gradient(90deg, #fff, var(--muted));
+}
+
+/* A circuit with one channel keeps the panel's side-by-side layout. */
+[data-circuit="true"] .channels .track[data-tabs="true"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+[data-circuit="true"] .channels .track[data-tabs="true"] > .heading {
+  display: flex;
+  gap: 4px 8px;
+}
+
+@container (max-width: 300px) {
+  .heading .tabs button {
+    padding-inline: 10px;
+  }
+
+  .heading .value button {
+    padding-inline: 4px;
+    font-size: 15px;
+    gap: 4px;
+  }
+}

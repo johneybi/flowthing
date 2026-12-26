@@ -1,0 +1,68 @@
+.comparison {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--section-gap);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface {
+  background: var(--comp-card-bg-translucent);
+  border-radius: var(--comp-card-radius, 24px);
+  padding: var(--surface-pad);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(66%);
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 16px;
+  padding-block: 0;
+}
+
+.row > strong {
+  justify-self: end;
+  text-align: end;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.row > div {
+  grid-column: 1 / -1;
+}
+
+.surface .row {
+  padding-block: 16px;
+  font-size: 18px;
+}
+
+.surface .row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.surface .row:last-child {
+  padding-bottom: 0;
+}
+
+.surface .row > strong {
+  font-size: 38px;
+  line-height: 1.25;
+}
+
+.row[data-stale="true"] > strong,
+.row[data-offline="true"] > strong {
+  color: var(--muted);
+}
+
+.label {
+  display: block;
+  font-size: 14px;
+}
+
+.support {
+  display: grid;
+  gap: var(--label-gap);
+  padding-inline: var(--inset);
+}
