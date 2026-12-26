@@ -14,7 +14,9 @@ export function canStep(cap) {
 }
 
 export function dialTarget(cap) {
-  return ['heatTarget','coolTarget','temperatureTarget','humidityTarget'].includes(cap.role) && canStep(cap);
+  return ['heatTarget','coolTarget','temperatureTarget','humidityTarget'].includes(cap.role) && canStep(cap)
+    && (cap.label?.length ?? 0) <= 18 && (cap.unit?.length ?? 0) <= 4 &&
+    [cap.min,cap.max,cap.value,cap.step].every(n=>String(n).length <= 6);
 }
 
 // A reported system mode can select a target only inside an already validated comparison.
