@@ -16,8 +16,8 @@ import { isThreshold, runField } from './purpose.js';
 import { arrange, comparisonFor, dialTarget, hasRange, canSlide, canStep } from './productPresentation.js';
 import { colorLevels } from './lightPresentation.js';
 import createLightControls from './LightControls.jsx';
-import { planReadingComparison } from './readingComparison.js';
-import ReadingComparison from './ReadingComparison.jsx';
+import { bindReadingColumns, planReadingComparison } from './readingComparison.js';
+import ReadingComparison, { ReadingColumns } from './ReadingComparison.jsx';
 import { derivePanelState } from './derivePanelState.js';
 import { usePanelPlan } from './usePanelPlan.js';
 import { clampValue, keyboardValue } from '../../design-system/product/utils/range.js';
@@ -840,6 +840,7 @@ export default function DevicePanel(props) {
     }
   }
   const comparison = planReadingComparison(sections);
+  const columns = !comparison && bindReadingColumns(sections);
   const missing = Array.isArray(spec.sources) ? spec.sources.flatMap(source => {
     const entries = Array.isArray(source?.coverage) ? source.coverage.filter(c => c?.status === 'unsupported') : [];
     if (!entries.length) return [];
@@ -867,7 +868,8 @@ export default function DevicePanel(props) {
             <summary>일부 기능을 이 화면에서 사용할 수 없습니다</summary>
             {missing.map(({label,items},i) => <p key={i}>{label} · {items}</p>)}
           </details>}
-        {comparison ? <ReadingComparison sections={sections} plan={comparison} Measurement={Measurement}
+        {columns ? <ReadingColumns rows={columns} Measurement={Measurement} Notice={Notice} /> :
+          comparison ? <ReadingComparison sections={sections} plan={comparison} Measurement={Measurement}
           Notice={Notice} display={display} /> : <div className={styles.groups}>
           {sections.map(group => {
             const localPower = group.power !== power && group.power;
