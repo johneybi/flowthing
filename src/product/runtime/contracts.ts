@@ -12,6 +12,8 @@ export type DeviceDescriptor = {
   available: boolean;
   /** Only known, contract-valid observations; defaults are not observations. */
   values: Record<string, ObservedValue>;
+  /** Optional per-field observation timestamps in ms, from one device clock. */
+  observedAt?: Record<string, number>;
 };
 export type ConnectionRequest = { deviceId: string; revision: DeviceRevision; command: Command };
 /** Acceptance only; never an observation or proof of physical completion. */

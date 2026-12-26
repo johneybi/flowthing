@@ -1,0 +1,51 @@
+{
+  "device": "가습기",
+  "room": "침실",
+  "capabilities": [
+    {
+      "id": "power",
+      "label": "전원",
+      "type": "switch",
+      "role": "power",
+      "value": true
+    },
+    {
+      "id": "target",
+      "label": "목표 습도",
+      "value": 50,
+      "unit": "%",
+      "type": "range",
+      "min": 35,
+      "max": 70,
+      "step": 5,
+      "requiresPower": true
+    },
+    {
+      "id": "rh",
+      "label": "현재 습도",
+      "value": 41,
+      "unit": "%",
+      "type": "sensor",
+      "role": "humidity"
+    },
+    {
+      "id": "water",
+      "label": "물통 잔량",
+      "value": 68,
+      "unit": "%",
+      "type": "sensor"
+    },
+    {
+      "id": "mode",
+      "label": "가습 모드",
+      "value": "자동",
+      "type": "enum",
+      "options": [
+        "자동",
+        "연속",
+        "수면"
+      ],
+      "requiresPower": true
+    }
+  ]
+}

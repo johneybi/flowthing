@@ -1,0 +1,51 @@
+{
+  "device": "바닥 난방",
+  "capabilities": [
+    {
+      "id": "zone0heat",
+      "label": "희망 온도",
+      "value": 23,
+      "unit": "°C",
+      "type": "range",
+      "min": 15,
+      "max": 30,
+      "step": 0.5,
+      "role": "heatTarget",
+      "groupId": "zone0",
+      "groupLabel": "거실"
+    },
+    {
+      "id": "zone0temp",
+      "label": "현재 온도",
+      "value": 22,
+      "unit": "°C",
+      "type": "sensor",
+      "role": "temperature",
+      "groupId": "zone0",
+      "groupLabel": "거실"
+    },
+    {
+      "id": "zone1heat",
+      "label": "희망 온도",
+      "value": 22.5,
+      "unit": "°C",
+      "type": "range",
+      "min": 15,
+      "max": 30,
+      "step": 0.5,
+      "role": "heatTarget",
+      "groupId": "zone1",
+      "groupLabel": "안방"
+    },
+    {
+      "id": "zone1temp",
+      "label": "현재 온도",
+      "value": 21.5,
+      "unit": "°C",
+      "type": "sensor",
+      "role": "temperature",
+      "groupId": "zone1",
+      "groupLabel": "안방"
+    }
+  ]
+}

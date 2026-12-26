@@ -1,0 +1,66 @@
+{
+  "nodeId": "0000000000000007",
+  "vendorId": 4450,
+  "productId": 5001,
+  "deviceType": {
+    "id": 45,
+    "name": "Speaker"
+  },
+  "deviceName": "거실 스피커",
+  "location": "거실",
+  "endpoints": [
+    {
+      "endpointId": 1,
+      "clusters": [
+        {
+          "clusterId": 6,
+          "clusterName": "OnOff",
+          "attributes": {
+            "onOff": true
+          },
+          "commands": [
+            "On",
+            "Off",
+            "Toggle"
+          ]
+        },
+        {
+          "clusterId": 8,
+          "clusterName": "LevelControl",
+          "attributes": {
+            "currentLevel": 127,
+            "minLevel": 0,
+            "maxLevel": 254
+          },
+          "commands": [
+            "MoveToLevel",
+            "Move",
+            "Step",
+            "Stop"
+          ]
+        },
+        {
+          "clusterId": 1286,
+          "clusterName": "MediaPlayback",
+          "attributes": {
+            "currentState": 0,
+            "startTime": 0,
+            "duration": 0,
+            "sampledPosition": {
+              "position": 120000,
+              "updatedAt": 1640000000
+            }
+          },
+          "commands": [
+            "Play",
+            "Pause",
+            "Stop",
+            "Next",
+            "Previous"
+          ]
+        }
+      ]
+    }
+  ],
+  "isOnline": true
+}

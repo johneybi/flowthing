@@ -6,6 +6,7 @@ import { validateBlueprint } from '../../../product/assembly/validateBlueprint.j
 import { createInitialValues } from '../../../product/assembly/assemblyState.js';
 import styles from './AssemblyDemo.module.css';
 import { getSiteContent } from '../../../i18n/siteContent.js';
+import DeviceView from '../../../product/assembly/DeviceView.jsx';
 import { normalizeDeviceSpec } from '../../../product/assembly/validateDeviceSpec.js';
 import { labExamples } from './labExamples.js';
 import { createCommandRuntime } from '../../../product/assembly/commandRuntime.js';
@@ -77,39 +78,13 @@ const parseSpec = (input) => {
   }
 };
 
-const initialSpecInput = () => {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('preview') === 'local') return '';
-  const spec = params.get('spec');
-  return spec ?? JSON.stringify(sampleDeviceSpec, null, 2);
-};
+const initialSpecInput = () => JSON.stringify(sampleDeviceSpec, null, 2);
 
 const AssemblyDemo = ({ locale = 'ko' }) => {
   const t = getSiteContent(locale).assembly;
   const tr = (ko, en) => locale === 'ko' ? ko : en;
-  const localPreview = new URLSearchParams(window.location.search).get('preview') === 'local';
   const [specInput, setSpecInput] = useState(initialSpecInput);
-  const [previewPending, setPreviewPending] = useState(localPreview);
-  const [previewError, setPreviewError] = useState(null);
-  useEffect(() => {
-    if (!localPreview) return;
-    const controller = new AbortController();
-    fetch(`${import.meta.env.BASE_URL}__flowthing-preview-spec.json`, { signal: controller.signal })
-      .then(async response => {
-        if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Preview spec is unavailable.');
-        return response.json();
-      })
-      .then(spec => { setSpecInput(JSON.stringify(spec, null, 2)); setPreviewPending(false); })
-      .catch(error => {
-        if (controller.signal.aborted) return;
-        setPreviewError(error.message);
-        setPreviewPending(false);
-      });
-    return () => controller.abort();
-  }, [localPreview]);
-  const parsedSpec = useMemo(() => previewPending || previewError
-    ? { blueprint: null, spec: null, error: previewError, failedStage: 'input' }
-    : parseSpec(specInput), [specInput, previewPending, previewError]);
+  const parsedSpec = useMemo(() => parseSpec(specInput), [specInput]);
   const blueprint = parsedSpec.blueprint;
   const trustedSpec = parsedSpec.spec;
   const validation = useMemo(
@@ -124,7 +99,6 @@ const AssemblyDemo = ({ locale = 'ko' }) => {
     setResetVersion((version) => version + 1);
   };
   const resetSample = () => {
-    setPreviewError(null);
     setSpecInput(JSON.stringify(presets[activePreset] ?? labExamples[activePreset].spec, null, 2));
     setResetVersion((version) => version + 1);
   };
@@ -151,7 +125,7 @@ const AssemblyDemo = ({ locale = 'ko' }) => {
             {t.intro}
           </p>
         </div>
-        <button className={styles.resetButton} onClick={resetSample} disabled={previewPending}>
+        <button className={styles.resetButton} onClick={resetSample}>
           {t.reset}
         </button>
       </div>
@@ -185,7 +159,7 @@ const AssemblyDemo = ({ locale = 'ko' }) => {
           <textarea
             className={styles.textarea}
             value={specInput}
-            disabled={previewPending}
+
             onChange={(event) => setSpecInput(event.target.value)}
             spellCheck={false}
             aria-label={t.inputTitle}
@@ -194,7 +168,11 @@ const AssemblyDemo = ({ locale = 'ko' }) => {
           />
           {parsedSpec.error && <div id="spec-error" role="alert" className={styles.error}>{t.parseError}: {parsedSpec.error}</div>}
         </section>
-        <AssemblyOutput key={`${resetVersion}-${specInput}`} blueprint={blueprint} trustedSpec={trustedSpec} validation={validation} t={t} locale={locale} inputError={parsedSpec.error}/>
+        {blueprint?.groups && validation?.ok ? (
+          <section className={styles.previewPanel}>
+            <DeviceView key={resetVersion} spec={trustedSpec} blueprint={blueprint} />
+          </section>
+        ) : <AssemblyOutput key={`${resetVersion}-${specInput}`} blueprint={blueprint} trustedSpec={trustedSpec} validation={validation} t={t} locale={locale} inputError={parsedSpec.error}/>}
       </div>
 
       <section className={styles.details}>

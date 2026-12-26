@@ -1,65 +1,28 @@
-# Quick Start: AI UI Generation
+# 기기 명세 한 개로 화면 미리 보기
 
-## 1단계: 기기 데이터 준비
+## 에이전트에 명세 전달하기
 
-```json
-{
-  "deviceType": "light",
-  "deviceName": "거실 조명",
-  "capabilities": ["on_off", "brightness"],
-  "currentState": { "power": true, "brightness": 75 }
-}
+기기 한 대의 JSON 파일을 첨부하거나 본문을 그대로 붙여 넣고 다음과 같이 요청하세요.
+
+> 이 명세로 기기 화면을 만들어 줘. 현재 상태와 주요 조작을 먼저 보여 주고, 지원하지 않는 기능이나 확인이 필요한 값은 알려 줘.
+
+입력은 저장소 예제와 같은 [Matter 형식](../examples/matter/matter-3.json) 또는 [Flowthing DeviceSpec](../examples/device-specs/air-purifier.json)을 사용하세요. Matter 형식은 `deviceType` 객체와 `endpoints[].clusters[]`로, DeviceSpec은 `device` 문자열과 `capabilities[]`로 구분합니다. 레이아웃이나 단위 변환식을 따로 작성할 필요가 없습니다.
+
+## 로컬에서 같은 예제 열기
+
+의존성이 준비된 프로젝트 루트에서 실행하세요.
+
+```sh
+npm run render:spec -- examples/matter/matter-3.json
 ```
 
-## 2단계: 패턴 결정
+터미널에 표시된 미리보기 주소를 여세요. 거실 온도조절기 예제에서 **냉방 목표 24°C**, **현재 온도 21.5°C**, **난방 목표 20°C**를 구분해 확인하세요. 다른 기기를 보려면 명령의 파일 경로만 바꾸세요.
 
-| capabilities                | 패턴     |
-| --------------------------- | -------- |
-| `["on_off"]`                | Binary   |
-| `["on_off", "brightness"]`  | Range    |
-| `["on_off", "temperature"]` | Circular |
-| `["play_pause", "volume"]`  | Action   |
+## 미리보기와 안전 범위
 
-## 3단계: 컴포넌트 조합
+화면을 전달할 때 첫 번째로 보이는 값과 그 조작 대상, 바뀌면 안 되는 다른 구역의 값, 비활성 조작의 사유를 대조하세요. `mapping.json`의 `decisions`에서 구역별 과업과 센서 연결을 확인할 수 있습니다. 연결의 근거가 모호하면 원래 라벨을 유지한 채 별도로 보여 줍니다. [판단 기준과 저장 화면 호환성](../docs/device-ui.md)을 참고하세요.
 
-**Range 패턴 예시:**
-
-```jsx
-// Dashboard 카드
-<BinaryDeviceCard
-  name="거실 조명"
-  status={isOn ? `${brightness}%` : "꺼짐"}
-  isOn={isOn}
-  onToggle={() => setIsOn(!isOn)}
-  icon={<LightBulb />}
-/>
-
-// 상세 페이지
-<VerticalSlider
-  value={brightness}
-  onChange={setBrightness}
-/>
-<Readout value={brightness} unit="%" label="밝기" />
-```
-
-## 4단계: 토큰 적용
-
-```css
-.card {
-  background: var(--comp-card-bg);
-  border-radius: var(--comp-card-radius);
-}
-
-.activeState {
-  color: var(--sys-color-status-active);
-}
-```
-
-## 참조 파일
-
-- 📋 전체 가이드: `.agent/workflows/design-system-guide.md`
-- 🤖 AI 프롬프트: `.agent/prompts/prompt-strategy.md`
-- 🛡️ 제약 규칙: `.agent/guardrails/`
-- 📐 데이터 스키마: `.agent/schemas/device-data.schema.json`
-- 📦 예제 데이터: `.agent/examples/device-examples.json`
-- 🧩 컴포넌트 참조: `.agent/reference/component-mapping.md`
+- 공개 웹의 Assembly Lab과 가상 기기 체험은 데모 전용입니다. 로컬 미리보기의 조작은 시뮬레이션입니다. 실제 기기 연결과 명령 실행에는 별도의 연동과 권한 확인이 필요합니다.
+- 명세를 전달하기 전에 인증 토큰, 비밀번호, 인증서 등 민감한 정보를 제거하세요.
+- 센서 측정값과 읽기 전용 속성은 표시만 합니다. 쓰기 권한이나 지원 명령을 확인할 수 없거나 기기가 오프라인이면 조작을 보류하세요.
+- [세탁기 예제](../examples/matter/matter-washer.json)의 설정값은 30°C이고 허용 온도는 20·40·60°C입니다. 원본의 30°C를 그대로 표시하고 사용자가 허용 온도를 직접 선택할 때까지 시작을 보류하세요.

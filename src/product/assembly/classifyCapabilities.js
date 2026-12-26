@@ -39,15 +39,6 @@ export const classifyCapability = (capability) => {
     return CONTROL_PATTERNS.STATE;
   }
 
-  if (
-    typeof capability.min === 'number' ||
-    typeof capability.max === 'number' ||
-    capability.unit
-  ) {
-    return CONTROL_PATTERNS.LINEAR;
-  }
-
-
   return CONTROL_PATTERNS.INFO;
 };
 

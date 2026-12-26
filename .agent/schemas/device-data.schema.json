@@ -3,7 +3,7 @@
   "title": "Matter Device Data Schema",
   "description": "Flowthing Design System - Matter 규격 기반 기기 데이터 스키마",
   "type": "object",
-  "required": ["nodeId", "deviceType", "endpoints"],
+  "required": ["deviceType", "endpoints"],
   "properties": {
     "nodeId": {
       "type": "string",
@@ -28,7 +28,9 @@
         },
         "name": {
           "type": "string",
-          "enum": [
+          "minLength": 1,
+          "maxLength": 90,
+          "examples": [
             "On/Off Light",
             "Dimmable Light",
             "Color Temperature Light",
@@ -37,6 +39,8 @@
             "Dimmable Plug-in Unit",
             "Thermostat",
             "Room Air Conditioner",
+            "LaundryWasher",
+            "Refrigerator",
             "Temperature Sensor",
             "Humidity Sensor",
             "Window Covering",
@@ -59,8 +63,11 @@
     "endpoints": {
       "type": "array",
       "description": "Matter Endpoints",
+      "minItems": 1,
+      "maxItems": 128,
       "items": {
         "type": "object",
+        "required": ["endpointId", "clusters"],
         "properties": {
           "endpointId": {
             "type": "integer",
@@ -100,19 +107,30 @@
         },
         "clusterName": {
           "type": "string",
-          "enum": [
+          "minLength": 1,
+          "maxLength": 90,
+          "examples": [
             "OnOff",
             "LevelControl",
             "ColorControl",
             "Thermostat",
             "FanControl",
+            "OperationalState",
+            "LaundryWasherMode",
+            "TemperatureControl",
+            "RefrigeratorAlarm",
             "WindowCovering",
             "DoorLock",
             "MediaPlayback",
             "AudioOutput",
             "TemperatureMeasurement",
             "RelativeHumidityMeasurement",
-            "OccupancySensing"
+            "OccupancySensing",
+            "PressureMeasurement",
+            "FlowMeasurement",
+            "IlluminanceMeasurement",
+            "BooleanState",
+            "AirQuality"
           ]
         },
         "attributes": {

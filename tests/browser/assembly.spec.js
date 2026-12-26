@@ -70,15 +70,16 @@ test('a device-spec link opens its interactive preview', async ({ page }) => {
   };
   await page.goto(`./?spec=${encodeURIComponent(JSON.stringify(spec))}`);
   await expect(page.getByText('Air Purifier', { exact: true }).last()).toBeVisible();
-  await expect(page.getByRole('slider', { name: 'Fan speed' })).toHaveAttribute('aria-valuenow', '3');
+  const stages = page.getByRole('group', { name: 'Fan speed' });
+  await expect(stages.getByRole('button', { name: '3', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText('PM2.5', { exact: true }).last()).toBeVisible();
-  await expect(page.getByRole('slider')).toHaveCount(1);
+  await expect(stages.getByRole('button')).toHaveCount(5);
 });
 
 test('a local preview loads its spec from the rendering server', async ({ page }) => {
   const spec = {
     device: 'Air Purifier', room: 'Living Room', capabilities: [
-      { id: 'fanSpeed', label: 'Fan speed', type: 'range', min: 1, max: 5, defaultValue: 3 },
+      { id: 'fanSpeed', label: 'Fan speed', type: 'range', min: 1, max: 10, defaultValue: 3 },
     ],
   };
   await page.route('**/__flowthing-preview-spec.json', (route) => route.fulfill({

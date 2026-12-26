@@ -1,0 +1,37 @@
+{
+  "nodeId": "0000000000000006",
+  "vendorId": 4451,
+  "productId": 5001,
+  "deviceType": {
+    "id": 770,
+    "name": "Temperature Sensor"
+  },
+  "deviceName": "거실 온습도",
+  "location": "거실",
+  "endpoints": [
+    {
+      "endpointId": 1,
+      "clusters": [
+        {
+          "clusterId": 1026,
+          "clusterName": "TemperatureMeasurement",
+          "attributes": {
+            "measuredValue": 2350,
+            "minMeasuredValue": -4000,
+            "maxMeasuredValue": 8500
+          },
+          "commands": []
+        },
+        {
+          "clusterId": 1029,
+          "clusterName": "RelativeHumidityMeasurement",
+          "attributes": {
+            "measuredValue": 4500
+          },
+          "commands": []
+        }
+      ]
+    }
+  ],
+  "isOnline": true
+}

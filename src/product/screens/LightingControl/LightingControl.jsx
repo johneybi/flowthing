@@ -9,38 +9,7 @@ import Readout from '../../../design-system/product/components/molecules/Display
 import ColorTemperatureSlider from '../../../design-system/product/components/molecules/Linear/ColorTemperatureSlider/ColorTemperatureSlider.jsx';
 import Chip from '../../../design-system/product/components/atoms/Chip/Chip.jsx';
 
-// Helper to get presentable color from Kelvin (Linear interpolation)
-const getVisualColorFromTemp = (kelvin) => {
-    // Clamp range
-    const minK = 3000;
-    const maxK = 6000;
-    const k = Math.min(Math.max(kelvin, minK), maxK);
-    
-    // Normalize 0.0 - 1.0
-    const t = (k - minK) / (maxK - minK);
-
-    // Warm (3000K) - Soft Warm White
-    const startColor = { r: 255, g: 200, b: 140 }; // Much softer yellow-orange
-    // Cool (6000K) - Bright Cool White (Cyan/Blue tint, no Purple)
-    const endColor = { r: 235, g: 250, b: 255 }; 
-
-    const r = Math.round(startColor.r + (endColor.r - startColor.r) * t);
-    const g = Math.round(startColor.g + (endColor.g - startColor.g) * t);
-    const b = Math.round(startColor.b + (endColor.b - startColor.b) * t);
-
-    return `rgb(${r}, ${g}, ${b})`;
-};
-
-// Helper to dim RGB color
-const dimRgb = (rgbString, factor = 0.6) => {
-    const match = rgbString.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
-    if (!match) return rgbString;
-    
-    const [_, r, g, b] = match;
-    const dim = (val) => Math.round(val * factor);
-    
-    return `rgb(${dim(r)}, ${dim(g)}, ${dim(b)})`;
-};
+import { getVisualColorFromTemp, dimRgb } from '../../../design-system/product/utils/light.js';
 
 const LightingControl = ({ onNavigate }) => {
     const [navTab, setNavTab] = useState('devices');
@@ -88,6 +57,7 @@ const LightingControl = ({ onNavigate }) => {
                         <span className={styles.sliderLimitLabel}>Light</span>
                         <AdaptiveLightSlider 
                             value={brightness}
+                            disabled={!isLightOn}
                             onChange={setBrightness}
                             height={340}
                             style={{ width: '140px' }}
@@ -107,6 +77,7 @@ const LightingControl = ({ onNavigate }) => {
                     </div>
                     <ColorTemperatureSlider 
                         value={colorTemp}
+                        disabled={!isLightOn}
                         onChange={setColorTemp}
                     />
                 </div>

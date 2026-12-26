@@ -1,48 +1,65 @@
 .container {
     position: relative;
     width: 100%;
-    height: 40px; /* Tightly fitted to knob size */
-    border-radius: 20px;
-    background: var(--comp-slider-gradient-temperature);
-    touch-action: none;
-    cursor: auto;
-    display: flex;
-    align-items: center;
-    padding: 0;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 22px;
 }
 
-/* Optional: Inner shadow/glare for depth */
-.container::after {
+.container::before {
     content: '';
     position: absolute;
-    inset: 0;
-    border-radius: 24px;
+    inset: 2px 0;
+    border-radius: 20px;
+    background: var(--comp-slider-gradient-temperature);
     box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
-    pointer-events: none;
+}
+
+.container > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    z-index: 10;
+    direction: ltr;
+    touch-action: none;
+    cursor: grab;
+}
+
+.container > input:active {
+    cursor: grabbing;
+}
+
+.container:has(> input:focus-visible) {
+    outline: 3px solid var(--ref-palette-blue-700, Highlight);
+    outline-offset: 3px;
+}
+
+.container:has(> input:disabled) {
+    opacity: var(--sys-opacity-disabled, 0.5);
+}
+
+.container > input:disabled {
+    cursor: not-allowed;
 }
 
 .knobWrapper {
     position: absolute;
+    left: var(--position);
     top: 50%;
-    transform: translateY(-50%);
+    transform: translate(calc(-1 * var(--position)), -50%);
     width: 40px;
     height: 40px;
-    z-index: 10;
-    cursor: grab;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    pointer-events: none;
 }
 
-.knobWrapper:active {
-    cursor: grabbing;
-}
-
-.knobRefactored {
+.knobWrapper .knobRefactored {
+    box-sizing: border-box;
     width: 100%;
     height: 100%;
-    /* Ensure atom styles adapt to wrapper */
-    position: relative !important;
-    transform: none !important;
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15), 0px 0px 1px rgba(0,0,0,0.2) !important;
+    position: relative;
+    transform: none;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15), 0 0 1px rgba(0,0,0,0.2);
 }

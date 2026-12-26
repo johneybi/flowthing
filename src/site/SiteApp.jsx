@@ -17,8 +17,6 @@ const knownPages = new Set([
 ]);
 
 function readPage() {
-  const params = new URLSearchParams(window.location.search);
-  if (params.has('spec') || params.get('preview') === 'local') return 'lab';
   const page = new URLSearchParams(window.location.search).get('page');
   return knownPages.has(page) ? page : 'home';
 }

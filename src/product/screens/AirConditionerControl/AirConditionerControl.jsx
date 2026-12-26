@@ -77,6 +77,7 @@ const AirConditionerControl = ({ onNavigate }) => {
                     
                     <TemperatureControl 
                         targetTemp={targetTemp}
+                        disabled={!isOn}
                         currentTemp={currentTemp}
                         onChange={setTargetTemp}
                         min={18}

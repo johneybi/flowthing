@@ -1,0 +1,46 @@
+{
+  "device": "공기청정기",
+  "room": "거실",
+  "capabilities": [
+    {
+      "id": "power",
+      "label": "전원",
+      "type": "switch",
+      "role": "power",
+      "value": true
+    },
+    {
+      "id": "mode",
+      "label": "운전 모드",
+      "value": "자동",
+      "type": "enum",
+      "options": [
+        "자동",
+        "취침",
+        "터보"
+      ],
+      "requiresPower": true
+    },
+    {
+      "id": "dust",
+      "label": "초미세먼지",
+      "value": 12,
+      "unit": "µg/m³",
+      "type": "sensor"
+    },
+    {
+      "id": "filter",
+      "label": "필터 잔여 수명",
+      "value": 73,
+      "unit": "%",
+      "type": "sensor"
+    },
+    {
+      "type": "switch",
+      "label": "표시등",
+      "id": "led",
+      "value": true,
+      "requiresPower": true
+    }
+  ]
+}

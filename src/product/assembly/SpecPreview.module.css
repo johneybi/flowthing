@@ -1,0 +1,17 @@
+.preview {
+  --edge: clamp(8px, 3vw, 24px);
+  width: min(100%, calc(var(--panel-width) + 2 * var(--edge)));
+  margin: 0 auto;
+  padding: 8px var(--edge) 36px;
+  box-sizing: border-box;
+  color: #303b49;
+  font: 14px/1.6 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.bar button, .preview > details > summary { min-height: 44px; padding: 10px 14px; color: inherit; font: inherit; cursor: pointer; }
+.bar button { background: white; border-radius: 16px; border: 1px solid #bdc6d2; }
+.notices { padding: 0 20px; margin: 16px 0; }
+.preview pre { max-height: 400px; overflow: auto; font-size: 14px; background: #f2f4f7; padding: 16px; }
+.preview > details { margin-top: 14px; }

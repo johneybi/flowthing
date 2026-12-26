@@ -7,9 +7,11 @@ import App from './site/SiteApp.jsx';
 
 const ConnectedApp = lazy(() => import('./product/ConnectedApp.jsx'));
 const DemoApp = lazy(() => import('./product/DemoApp.jsx'));
+const SpecPreview = lazy(() => import('./product/assembly/SpecPreview.jsx'));
 const parameters = new URLSearchParams(window.location.search);
 const connectedMode = parameters.get('app') === 'home-assistant' || parameters.get('auth_callback') === '1';
-const content = connectedMode ? <ConnectedApp /> : parameters.get('app') === 'demo' ? <DemoApp /> : <App />;
+const filePreview = parameters.get('preview') === 'local' || parameters.has('spec');
+const content = filePreview ? <SpecPreview /> : connectedMode ? <ConnectedApp /> : parameters.get('app') === 'demo' ? <DemoApp /> : <App />;
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
