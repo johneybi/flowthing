@@ -1,7 +1,9 @@
-import { blueprintSchema, schemaIssues } from './schemas.js';
+import { blueprintSchema, schemaIssues, PRODUCT_BLUEPRINT_VERSION } from './schemas.js';
 import { getComponentContract, selectComponentId, CONTROL_PATTERNS } from './componentContracts.js';
 import { classifyCapabilities } from './classifyCapabilities.js';
 import { isRecord, normalizeDeviceSpec } from './validateDeviceSpec.js';
+import { legacyProductLayout } from './productLayout.js';
+import { validateTasks } from './validateTasks.js';
 
 const allowedSections = new Set(['summary', 'primaryControl', 'secondaryControl', 'actions', 'status']);
 
@@ -28,6 +30,22 @@ export const validateBlueprint = (blueprint, trustedSpec) => {
   if (blueprint.room !== normalizedSpec.room) errors.push({ message: 'Blueprint room must match the trusted device spec.' });
 
   const trustedCapabilities = classifyCapabilities(normalizedSpec.capabilities);
+  if (blueprint.schemaVersion === PRODUCT_BLUEPRINT_VERSION) {
+    try { errors.push(...validateTasks(blueprint.groups, trustedCapabilities)); }
+    catch (error) { errors.push({ message: error.message }); }
+  } else if (blueprint.groups) {
+    try {
+      const expected = legacyProductLayout(trustedCapabilities);
+      if (expected.length !== blueprint.groups.length || expected.some((g, i) => {
+        const saved = blueprint.groups[i];
+        return g.id !== saved.id || g.label !== saved.label || g.kind !== saved.kind ||
+          g.bindings.length !== saved.bindings.length || g.bindings.some((b, j) =>
+            b.id !== saved.bindings[j].id || b.role !== saved.bindings[j].role);
+      })) {
+        errors.push({ message: 'Groups, roles and bindings must match the trusted device spec.' });
+      }
+    } catch (error) { errors.push({ message: error.message }); }
+  }
   const capabilitiesByKey = new Map(trustedCapabilities.map((capability) => [capability.id, capability]));
   const boundCapabilities = new Set();
   const nodeIds = new Set();
@@ -99,6 +117,8 @@ export const validateBlueprint = (blueprint, trustedSpec) => {
         continue;
       }
       if (props[contract.bindingProp] !== capability.id) fail(`${contract.bindingProp} must bind to trusted capability ${capability.id}.`);
+      if (props.label !== capability.label) fail('Label must match the trusted capability.');
+      if ((props.unit ?? '') !== (capability.unit ?? '') && ['Info', 'Linear'].includes(capability.pattern)) fail('Unit must match the trusted capability.');
       if (node.component === 'BinaryDeviceCard' && props.statusKey !== capability.id) fail(`statusKey must bind to trusted capability ${capability.id}.`);
       for (const message of contract.validateProps(props, capability)) fail(message);
     }

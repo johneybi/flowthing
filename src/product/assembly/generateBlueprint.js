@@ -2,7 +2,8 @@ import { normalizeDeviceSpec } from './validateDeviceSpec.js';
 import { classifyCapabilities } from './classifyCapabilities.js';
 import { CONTROL_PATTERNS, selectComponentId } from './componentContracts.js';
 
-import { BLUEPRINT_SCHEMA_VERSION } from './schemas.js';
+import { BLUEPRINT_SCHEMA_VERSION, PRODUCT_BLUEPRINT_VERSION } from './schemas.js';
+import { composeTasks } from './composeTasks.js';
 export { BLUEPRINT_SCHEMA_VERSION } from './schemas.js';
 
 const mapCapabilityToNode = (deviceSpec, capability) => {
@@ -85,13 +86,15 @@ const mapCapabilityToNode = (deviceSpec, capability) => {
   };
 };
 
-export const generateBlueprint = (deviceSpec) => {
+export const generateBlueprint = (deviceSpec, { product = false, preferences } = {}) => {
   const normalizedSpec = normalizeDeviceSpec(deviceSpec);
   const capabilities = classifyCapabilities(normalizedSpec.capabilities);
+  const grouped = product || capabilities.some(capability => capability.groupId || capability.role);
   const nodes = capabilities.map((capability) => mapCapabilityToNode(normalizedSpec, capability));
 
   return {
-    schemaVersion: BLUEPRINT_SCHEMA_VERSION,
+    schemaVersion: grouped ? PRODUCT_BLUEPRINT_VERSION : BLUEPRINT_SCHEMA_VERSION,
+    ...(grouped && { groups: composeTasks(capabilities, preferences) }),
     generator: 'rule-based-assembly',
     device: normalizedSpec.device,
     room: normalizedSpec.room,

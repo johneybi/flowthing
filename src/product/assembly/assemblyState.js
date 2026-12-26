@@ -10,6 +10,9 @@ export const createInitialValues = (blueprint, trustedSpec) => {
   if (!validation.ok) throw new Error(validation.errors.map((error) => error.message).join('\n'));
   return Object.fromEntries(trustedCapabilities(trustedSpec).flatMap((capability) => {
   const key = capability.id;
+  const observed = capability.value;
+  if (blueprint.groups && observed == null && capability.defaultValue == null && capability.pattern !== 'Action') return [[key, null]];
+  if (capability.pattern !== 'Action' && observed != null && typeof observed !== 'object') return [[key, observed]];
   if (capability.pattern === 'Linear') {
     const min = capability.min ?? 0;
     const max = capability.max ?? 100;
@@ -18,11 +21,12 @@ export const createInitialValues = (blueprint, trustedSpec) => {
   if (capability.pattern === 'Binary') return [[key, typeof capability.defaultValue === 'boolean' ? capability.defaultValue : true]];
   if (capability.pattern === 'State') {
     const options = (capability.options ?? []).map((option) => option.value ?? option);
-    return [[key, options.includes(capability.defaultValue) ? capability.defaultValue : options[0]]];
+    const preserve = Boolean(blueprint.groups) || options.includes(capability.defaultValue);
+    return [[key, preserve ? capability.defaultValue : options[0]]];
   }
   if (capability.pattern === 'Info') {
-    const value = capability.defaultValue ?? capability.value ?? '-';
-    return [[key, typeof value === 'object' ? JSON.stringify(value) : String(value)]];
+    const value = capability.value ?? capability.defaultValue ?? '정보 없음';
+    return [[key, typeof value === 'object' ? JSON.stringify(value) : value]];
   }
   return [];
   }));
