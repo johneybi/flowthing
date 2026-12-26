@@ -2,7 +2,26 @@
 
 **Device specifications to interactive interfaces**
 
-조명, 커튼, 냉난방처럼 서로 다른 기기의 기능을 정의하면 Flowthing의 디자인 토큰과 제어 컴포넌트로 일관된 화면을 조립할 수 있습니다. 명세의 범위와 권한을 검증하는 React 디자인 시스템이며, 웹에서 조립 규칙과 가상 기기 제어를 직접 체험할 수 있습니다.
+**기기 한 대의 JSON 명세를 에이전트에 전달하면 기기별 React 화면과 로컬 미리보기를 생성합니다.** 저장소의 [Matter 형식 예제 9종](examples/matter)과 [기존 DeviceSpec](examples/device-specs/air-purifier.json)을 받습니다. 공개 웹은 디자인 시스템과 조립 과정을 살펴보는 데모입니다.
+
+## 명세로 화면 생성하기
+
+명세 파일이나 JSON 본문을 에이전트에 전달하세요. 별도로 컴포넌트나 배치를 지정할 필요가 없습니다. 직접 실행하려면 Node.js 24 이상에서 다음 명령을 사용합니다.
+
+```sh
+npm ci
+npm run render:spec -- examples/matter/matter-3.json
+```
+
+터미널의 `Preview` 주소를 열면 거실 온도조절기가 나옵니다. 냉방 목표는 24°C, 현재는 21.5°C, 난방 목표는 20°C입니다. 초기화하면 전달한 명세의 값으로 돌아갑니다. 실제 기기로 명령을 보내지 않습니다.
+
+실행마다 Git에서 제외한 `artifacts/assembly/device-*/`에 앱에서 가져올 `DeviceView.jsx`, 원본에서 변환한 `device.normalized.json`, 화면 구성 `blueprint.json`, 기능 연결과 경고를 담은 `mapping.json`을 저장합니다. 이 React 컴포넌트는 저장소의 공용 렌더러를 사용합니다. 파일만 만들려면 명령 끝에 `--export-only`를 추가합니다. 입력과 결과 파일에는 비밀번호나 토큰을 넣지 마세요.
+
+[시작 가이드](.agent/QUICKSTART.md) · [지원 범위와 값 변환](docs/device-ui.md)
+
+[홈 IoT 명세 6종](examples/home)으로 가습기, 공기청정기, 로봇청소기, 방별 난방, 실링팬, 스마트 플러그 화면을 만들어 볼 수 있습니다. 예를 들어 `npm run render:spec -- examples/home/floor-heating.json`을 실행하면 거실과 안방의 온도를 따로 조절할 수 있습니다.
+
+화면은 각 구역에서 무엇을 확인하고 조절할 수 있는지에 따라 달라집니다. 예를 들어 재생과 조명을 한 기기에서 제어할 수 있으면 두 조작을 분리합니다. 센서가 여러 개라면 같은 대상을 측정한다는 근거가 있을 때만 목표값 옆에 표시합니다. 지원하지 않는 속성과 선택 근거는 `mapping.json`에서 확인할 수 있습니다.
 
 [홈페이지](https://johneybi.github.io/flowthing/) · [System](https://johneybi.github.io/flowthing/?page=system) · [Story](https://johneybi.github.io/flowthing/?page=story) · [Assembly Lab](https://johneybi.github.io/flowthing/?page=lab) · [가상 기기 체험](https://johneybi.github.io/flowthing/?app=demo)
 
@@ -41,15 +60,16 @@
 ```text
 Device Spec
   → Capability Classifier
-  → Component Registry
-  → UI Blueprint
+  → Endpoint & Capability Relations
+  → Tasks & Layout Candidates
+  → UI Blueprint v3
   → Source Contract Validation
-  → React Renderer
+  → DeviceView
 ```
 
 기능은 Binary·Linear·State·Action·Info 패턴으로 분류합니다. Blueprint를 별도로 보관한 원본 명세의 범위·선택지·바인딩·읽기/쓰기 권한과 대조하며, 센서 정보가 있으면 읽기 전용으로 처리합니다.
 
-수치 표현은 `presentation.intent`에 선언합니다. `magnitude`는 HorizontalSlider로 채워진 정도를 표현하고, `numeric-value`는 LinearSlider로 목표값을 표현합니다. 표현 의도는 명령 권한이나 수치 범위를 바꾸지 않습니다.
+공개 데모에서 수치 표현은 `presentation.intent`에 선언합니다. `magnitude`는 HorizontalSlider로 채워진 정도를 표현하고, `numeric-value`는 LinearSlider로 목표값을 표현합니다. 제품 화면은 확인된 역할과 조작 간격에 따라 증감 버튼, 슬라이더, 읽기 전용 값 등을 사용합니다. 표현 의도는 명령 권한이나 수치 범위를 바꾸지 않습니다.
 
 Assembly Lab의 조작은 검증된 명령 런타임을 통과합니다. Home Assistant 연결 화면에서는 관측 상태 런타임을 사용해 요청한 값과 기기에서 받은 값을 구분합니다.
 
@@ -68,7 +88,7 @@ npm run dev -- --host 127.0.0.1
 npm run render:spec -- examples/device-specs/air-purifier.json
 ```
 
-명세 프리뷰 명령은 입력을 검증한 뒤 로컬 조립 화면을 엽니다.
+공기청정기 예제도 같은 경로로 생성할 수 있습니다.
 
 ## Home Assistant 연결
 
