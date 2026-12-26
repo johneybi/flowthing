@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 export const CATALOG_VERSION = 'flowthing.catalog.v1';
 export const BLUEPRINT_SCHEMA_VERSION = 'flowthing.blueprint.v1';
+export const GROUPED_BLUEPRINT_VERSION = 'flowthing.blueprint.v2';
+export const PRODUCT_BLUEPRINT_VERSION = 'flowthing.blueprint.v3';
 export const identifierSchema = z.string().min(1).max(160).regex(/\S/);
 export const scalarSchema = z.union([z.string(), z.number(), z.boolean()]);
 export const optionSchema = z.union([
@@ -28,6 +30,7 @@ export const actionEffectSchema = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('setMinimum'), targetCapability: identifierSchema }),
   z.strictObject({ operation: z.literal('setMaximum'), targetCapability: identifierSchema }),
   z.strictObject({ operation: z.literal('noop') }),
+  z.strictObject({ operation: z.literal('simulate'), action: z.enum(['play', 'pause', 'stop', 'open', 'close', 'previous', 'next', 'start', 'resume', 'reset']) }),
 ]);
 export const commandSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('set'), capabilityId: identifierSchema, value: scalarSchema }),
@@ -36,11 +39,17 @@ export const commandSchema = z.discriminatedUnion('type', [
 
 // Legacy aliases are accepted at this boundary, then normalized once per compile.
 export const deviceSpecSchema = z.looseObject({
+  isOnline: z.boolean().optional(),
+  notices: z.array(z.string()).optional(),
   device: z.string().optional(), deviceType: z.string().optional(), room: z.string().optional(),
   capabilities: z.array(z.looseObject({
     id: z.string().optional(), name: z.string().optional(), key: z.string().optional(),
     label: z.string().optional(), unit: z.string().optional(), type: z.string().optional(), kind: z.string().optional(),
     cluster: z.string().optional(), matterCluster: z.string().optional(), action: z.string().optional(),
+    groupId: identifierSchema.optional(), groupLabel: z.string().optional(),
+    role: identifierSchema.optional(), requiresPower: z.boolean().optional(),
+    subject: identifierSchema.optional(), quantity: identifierSchema.optional(),
+    observationId: identifierSchema.optional(),
     readOnly: z.boolean().optional(), readonly: z.boolean().optional(),
     min: z.number().optional(), max: z.number().optional(), step: z.number().positive().optional(),
     options: z.array(optionSchema).optional(), values: z.array(optionSchema).optional(),
@@ -58,7 +67,7 @@ export const schemaIssues = (error, prefix = []) => error.issues.map(issue => ({
 
 const nonemptyText = z.string().min(1).regex(/\S/);
 const slotSchema = z.enum(['summary', 'primaryControl', 'secondaryControl', 'actions', 'status']);
-export const blueprintSchema = z.strictObject({
+const legacyBlueprint = z.strictObject({
   schemaVersion: z.literal(BLUEPRINT_SCHEMA_VERSION), generator: nonemptyText,
   device: nonemptyText, room: nonemptyText,
   // Explanatory metadata only; it cannot grant permissions.
@@ -74,3 +83,29 @@ export const blueprintSchema = z.strictObject({
     })).max(256),
   })).max(5),
 });
+
+const group = z.strictObject({
+  id: identifierSchema, label: z.string(),
+  bindings: z.array(z.strictObject({ id: identifierSchema, role: identifierSchema })).min(1).max(256),
+});
+const groupedBlueprint = legacyBlueprint.extend({
+  schemaVersion: z.literal(GROUPED_BLUEPRINT_VERSION),
+  groups: z.array(group.extend({
+    kind: z.enum(['light', 'climate', 'sensor', 'cover', 'speaker', 'fridge', 'washer', 'generic']),
+  })).max(256),
+});
+const task = z.strictObject({
+  pattern: z.enum(['compare', 'level', 'media', 'position', 'operation', 'metrics', 'settings']),
+  ids: z.array(identifierSchema).min(1).max(256),
+  primaryId: identifierSchema,
+  observationId: identifierSchema.optional(),
+  priority: z.enum(['primary', 'secondary']),
+});
+const productBlueprint = legacyBlueprint.extend({
+  schemaVersion: z.literal(PRODUCT_BLUEPRINT_VERSION),
+  groups: z.array(group.extend({
+    layout: z.enum(['focus', 'compare', 'sequence']),
+    tasks: z.array(task).min(1).max(256),
+  })).min(1).max(256),
+});
+export const blueprintSchema = z.discriminatedUnion('schemaVersion', [legacyBlueprint, groupedBlueprint, productBlueprint]);

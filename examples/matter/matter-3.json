@@ -1,0 +1,34 @@
+{
+  "nodeId": "0000000000000003",
+  "vendorId": 4448,
+  "productId": 2001,
+  "deviceType": {
+    "id": 769,
+    "name": "Thermostat"
+  },
+  "deviceName": "거실 온도조절기",
+  "location": "거실",
+  "endpoints": [
+    {
+      "endpointId": 1,
+      "clusters": [
+        {
+          "clusterId": 513,
+          "clusterName": "Thermostat",
+          "attributes": {
+            "localTemperature": 2150,
+            "occupiedCoolingSetpoint": 2400,
+            "occupiedHeatingSetpoint": 2000,
+            "systemMode": 3,
+            "minHeatSetpointLimit": 1600,
+            "maxCoolSetpointLimit": 3000
+          },
+          "commands": [
+            "SetpointRaiseLower"
+          ]
+        }
+      ]
+    }
+  ],
+  "isOnline": true
+}

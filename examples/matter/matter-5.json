@@ -1,0 +1,35 @@
+{
+  "nodeId": "0000000000000005",
+  "vendorId": 4450,
+  "productId": 4001,
+  "deviceType": {
+    "id": 514,
+    "name": "Window Covering"
+  },
+  "deviceName": "거실 커튼",
+  "location": "거실",
+  "endpoints": [
+    {
+      "endpointId": 1,
+      "clusters": [
+        {
+          "clusterId": 258,
+          "clusterName": "WindowCovering",
+          "attributes": {
+            "currentPositionLiftPercentage": 50,
+            "targetPositionLiftPercentage": 50,
+            "operationalStatus": 0,
+            "type": 0
+          },
+          "commands": [
+            "UpOrOpen",
+            "DownOrClose",
+            "StopMotion",
+            "GoToLiftPercentage"
+          ]
+        }
+      ]
+    }
+  ],
+  "isOnline": true
+}

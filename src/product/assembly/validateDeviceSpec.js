@@ -1,22 +1,48 @@
 import { deviceSpecSchema, schemaIssues } from './schemas.js';
+import { fromMatter, hueAndSaturation } from './matter.js';
 export const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 export const getCapabilityKey = (capability) => capability?.id ?? capability?.name ?? capability?.key;
 
 const readOnlyTypes = new Set(['measurement', 'sensor', 'readonly', 'info']);
-const readOnlyClusters = new Set(['TemperatureMeasurement']);
+const readOnlyClusters = new Set(['temperaturemeasurement', 'relativehumiditymeasurement', 'occupancysensing',
+  'illuminancemeasurement', 'pressuremeasurement', 'flowmeasurement', 'booleanstate', 'airquality']);
 
 const normalizedHint = (value) => typeof value === 'string' ? value.trim().toLowerCase() : '';
 
+// Rehydrating a saved Matter manifest must not turn a report into a
+// range merely because the classifier recognizes its cluster.
+const colorWrites = new Map([
+  ['currentHue', ['MoveToHue', hueAndSaturation]],
+  ['currentSaturation', ['MoveToSaturation', hueAndSaturation]],
+  ['colorTemperatureMireds', ['MoveToColorTemperature']],
+]);
+
+function permitsColorWrite(capability, sources) {
+  const { source, write } = capability;
+  if (!colorWrites.get(source.field)?.includes(write) || !Array.isArray(sources)) return false;
+  const matches = sources.filter(s => s?.endpointId === source.endpointId && s?.clusterId === source.clusterId);
+  const [cluster] = matches;
+  return matches.length === 1 && cluster.cluster === 'ColorControl' && !cluster.readOnly && !cluster.readonly &&
+    capability.type === 'range' && cluster.attributes?.[source.field] != null &&
+    Array.isArray(cluster.commands) && cluster.commands.includes(write);
+}
+
 export const hasReadOnlyEvidence = (capability) => (
+  capability?.role === 'colorMode' ||
   capability?.readOnly === true ||
   capability?.readonly === true ||
   [capability?.type, capability?.kind].some((value) => readOnlyTypes.has(normalizedHint(value))) ||
-  [capability?.cluster, capability?.matterCluster].some((value) => readOnlyClusters.has(value))
+  [capability?.cluster, capability?.matterCluster].some(value => readOnlyClusters.has(normalizedHint(value)) || normalizedHint(value).endsWith('measurement'))
 );
 
 const inspectDeviceSpec = (spec) => {
   const errors = [];
+  if (isRecord(spec) && ('endpoints' in spec || isRecord(spec.deviceType))) {
+    if ('capabilities' in spec) return { errors: ['Ambiguous input: endpoints and capabilities cannot be combined.'], value: null };
+    try { spec = fromMatter(spec); }
+    catch (error) { return { errors: [error.message], value: null }; }
+  }
   const structural = deviceSpecSchema.safeParse(spec);
   if (!structural.success) return {
     errors: schemaIssues(structural.error).map(issue => `${issue.path || 'spec'}: ${issue.message}`),
@@ -32,6 +58,13 @@ const inspectDeviceSpec = (spec) => {
       return capability;
     }
     const key = getCapabilityKey(capability);
+    if (!hasReadOnlyEvidence(capability)) {
+      for (const field of ['value', 'defaultValue']) {
+        const value = capability[field];
+        if (value != null && typeof value === 'object') errors.push(`${prefix}.${field} must be a scalar for a control.`);
+      }
+    }
+    if (typeof key === 'string' && key.length > 150) errors.push(`${prefix} key is too long.`);
     if (typeof key !== 'string' || !key.trim()) errors.push(`${prefix} requires a non-empty id, name, or key.`);
     else if (keys.has(key)) errors.push(`${prefix} has duplicate key: ${key}.`);
     else keys.add(key);
@@ -51,6 +84,10 @@ const inspectDeviceSpec = (spec) => {
 
     const options = capability.options ?? capability.values;
     const normalized = { ...capability, id: key, label: capability.label || capability.name || key };
+    if (capability.source?.cluster === 'ColorControl' && !hasReadOnlyEvidence(capability) &&
+        !permitsColorWrite(capability, spec.sources)) {
+      errors.push(`${prefix}.write requires a permitted ColorControl command on the same endpoint.`);
+    }
     delete normalized.name;
     delete normalized.key;
     delete normalized.readonly;
@@ -60,7 +97,7 @@ const inspectDeviceSpec = (spec) => {
     return normalized;
   });
 
-  return { errors, value: { ...spec, device: spec.device ?? spec.deviceType ?? 'Device', room: spec.room ?? 'Unassigned', capabilities } };
+  return { errors, value: { ...spec, device: spec.device ?? spec.deviceType ?? 'Device', room: spec.room?.trim() || 'Unassigned', capabilities } };
 };
 
 export const validateDeviceSpec = (spec) => inspectDeviceSpec(spec).errors;

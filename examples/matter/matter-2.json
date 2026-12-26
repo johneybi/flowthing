@@ -1,0 +1,53 @@
+{
+  "nodeId": "0000000000000002",
+  "vendorId": 4447,
+  "productId": 1002,
+  "deviceType": {
+    "id": 268,
+    "name": "Color Temperature Light"
+  },
+  "deviceName": "침실 스탠드",
+  "location": "침실",
+  "endpoints": [
+    {
+      "endpointId": 1,
+      "clusters": [
+        {
+          "clusterId": 6,
+          "clusterName": "OnOff",
+          "attributes": {
+            "onOff": true
+          },
+          "commands": [
+            "On",
+            "Off",
+            "Toggle"
+          ]
+        },
+        {
+          "clusterId": 8,
+          "clusterName": "LevelControl",
+          "attributes": {
+            "currentLevel": 200
+          },
+          "commands": [
+            "MoveToLevel"
+          ]
+        },
+        {
+          "clusterId": 768,
+          "clusterName": "ColorControl",
+          "attributes": {
+            "colorTemperatureMireds": 250,
+            "colorTempPhysicalMinMireds": 153,
+            "colorTempPhysicalMaxMireds": 370
+          },
+          "commands": [
+            "MoveToColorTemperature"
+          ]
+        }
+      ]
+    }
+  ],
+  "isOnline": true
+}

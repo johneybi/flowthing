@@ -1,0 +1,53 @@
+{
+  "nodeId": "0000000000000004",
+  "vendorId": 4449,
+  "productId": 3001,
+  "deviceType": {
+    "id": 114,
+    "name": "Room Air Conditioner"
+  },
+  "deviceName": "거실 에어컨",
+  "location": "거실",
+  "endpoints": [
+    {
+      "endpointId": 1,
+      "clusters": [
+        {
+          "clusterId": 6,
+          "clusterName": "OnOff",
+          "attributes": {
+            "onOff": true
+          },
+          "commands": [
+            "On",
+            "Off",
+            "Toggle"
+          ]
+        },
+        {
+          "clusterId": 513,
+          "clusterName": "Thermostat",
+          "attributes": {
+            "localTemperature": 2100,
+            "occupiedCoolingSetpoint": 2400,
+            "systemMode": 3
+          },
+          "commands": [
+            "SetpointRaiseLower"
+          ]
+        },
+        {
+          "clusterId": 514,
+          "clusterName": "FanControl",
+          "attributes": {
+            "fanMode": 1,
+            "fanModeSequence": 2,
+            "percentCurrent": 50
+          },
+          "commands": []
+        }
+      ]
+    }
+  ],
+  "isOnline": true
+}

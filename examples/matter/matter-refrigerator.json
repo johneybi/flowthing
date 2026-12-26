@@ -1,0 +1,74 @@
+{
+  "nodeId": "0000000000000009",
+  "vendorId": 4450,
+  "productId": 5003,
+  "deviceType": {
+    "id": 112,
+    "name": "Refrigerator"
+  },
+  "deviceName": "양문형 냉장고",
+  "location": "주방",
+  "endpoints": [
+    {
+      "endpointId": 1,
+      "deviceType": "RefrigeratorCompartment",
+      "clusters": [
+        {
+          "clusterId": 6,
+          "clusterName": "OnOff",
+          "attributes": {
+            "onOff": true
+          },
+          "commands": [
+            "On",
+            "Off"
+          ]
+        },
+        {
+          "clusterId": 86,
+          "clusterName": "TemperatureControl",
+          "attributes": {
+            "temperatureSetpoint": 3,
+            "minTemperature": -2,
+            "maxTemperature": 8,
+            "temperatureMeasurement": 3
+          },
+          "commands": [
+            "SetTemperature"
+          ]
+        },
+        {
+          "clusterId": 87,
+          "clusterName": "RefrigeratorAlarm",
+          "attributes": {
+            "doorOpen": false,
+            "temperatureAlarm": false
+          },
+          "commands": [
+            "ResetAlarm"
+          ]
+        }
+      ]
+    },
+    {
+      "endpointId": 2,
+      "deviceType": "FreezerCompartment",
+      "clusters": [
+        {
+          "clusterId": 86,
+          "clusterName": "TemperatureControl",
+          "attributes": {
+            "temperatureSetpoint": -18,
+            "minTemperature": -24,
+            "maxTemperature": -16,
+            "temperatureMeasurement": -18
+          },
+          "commands": [
+            "SetTemperature"
+          ]
+        }
+      ]
+    }
+  ],
+  "isOnline": true
+}

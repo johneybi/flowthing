@@ -1,0 +1,46 @@
+{
+  "nodeId": "0000000000000001",
+  "vendorId": 4447,
+  "productId": 1001,
+  "deviceType": {
+    "id": 257,
+    "name": "Dimmable Light"
+  },
+  "deviceName": "거실 조명",
+  "location": "거실",
+  "endpoints": [
+    {
+      "endpointId": 1,
+      "clusters": [
+        {
+          "clusterId": 6,
+          "clusterName": "OnOff",
+          "attributes": {
+            "onOff": true
+          },
+          "commands": [
+            "On",
+            "Off",
+            "Toggle"
+          ]
+        },
+        {
+          "clusterId": 8,
+          "clusterName": "LevelControl",
+          "attributes": {
+            "currentLevel": 191,
+            "minLevel": 1,
+            "maxLevel": 254
+          },
+          "commands": [
+            "MoveToLevel",
+            "Move",
+            "Step",
+            "Stop"
+          ]
+        }
+      ]
+    }
+  ],
+  "isOnline": true
+}
